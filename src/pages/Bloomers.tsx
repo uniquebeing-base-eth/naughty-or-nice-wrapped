@@ -161,9 +161,6 @@ const Bloomers = () => {
           onMinted={(imageUrl) => setMintedBloomers(prev => [imageUrl, ...prev])}
         />
 
-        {/* Daily Gifts Section */}
-        <BloomersGifts />
-
         {/* Gallery Section */}
         <BloomersGallery mintedBloomers={mintedBloomers} />
 
