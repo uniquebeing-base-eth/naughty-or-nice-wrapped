@@ -140,7 +140,70 @@ async function getProfileColors(fid: number): Promise<{ r: number, g: number, b:
   }
 }
 
+// --- AI generation (with graceful fallback to static templates) ---
+const AI_PROMPTS: { [key: string]: string } = {
+  purple: "a mystical purple kawaii fox spirit creature with glowing amethyst flowers",
+  pink: "a cheerful pink kawaii fox spirit creature with cherry blossom petals",
+  green: "a serene green kawaii fox spirit creature with fresh leaves and vines",
+  red: "a bold crimson kawaii fox spirit creature with ruby-red blooms",
+  gold: "a radiant golden kawaii fox spirit creature with shimmering sun flowers",
+};
+
+async function generateAiBloomer(colorTrait: string): Promise<Uint8Array | null> {
+  const apiKey = Deno.env.get("LOVABLE_API_KEY");
+  if (!apiKey) {
+    console.log("No LOVABLE_API_KEY, skipping AI generation");
+    return null;
+  }
+
+  const subject = AI_PROMPTS[colorTrait] || AI_PROMPTS.gold;
+  const prompt = `Square NFT collectible illustration of ${subject}. Cute kawaii chibi style, thick clean outlines, flat solid ${colorTrait} background with no gradients, no text, no watermark, centered character, high detail.`;
+
+  try {
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+        "Lovable-API-Key": apiKey,
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash-image",
+        messages: [{ role: "user", content: prompt }],
+        modalities: ["image", "text"],
+      }),
+    });
+
+    if (!res.ok) {
+      const body = await res.text();
+      console.error(`AI image generation failed (${res.status}): ${body.slice(0, 300)}`);
+      // 402 = credits exhausted, 429 = rate limited -> fall back to templates
+      return null;
+    }
+
+    const data = await res.json();
+    const url: string | undefined =
+      data?.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+
+    if (!url || !url.startsWith("data:")) {
+      console.error("AI response had no image, falling back to template");
+      return null;
+    }
+
+    const base64 = url.split(",")[1];
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    console.log(`AI bloomer generated (${bytes.length} bytes) for trait ${colorTrait}`);
+    return bytes;
+  } catch (e) {
+    console.error("AI generation error, falling back to template:", e);
+    return null;
+  }
+}
+
 serve(async (req) => {
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
