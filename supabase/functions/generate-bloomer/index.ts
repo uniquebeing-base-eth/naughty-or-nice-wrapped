@@ -245,20 +245,23 @@ serve(async (req) => {
 
 
     
-    // Try fetching from production URL first
-    console.log(`Fetching template from: ${PRODUCTION_BASE_URL}/${templateFileName}`);
-    try {
-      const response = await fetch(`${PRODUCTION_BASE_URL}/${templateFileName}`, { 
-        headers: { 'Accept': 'image/png,image/*' }
-      });
-      if (response.ok) {
-        templateBytes = new Uint8Array(await response.arrayBuffer());
-        usedTemplate = templateFileName;
-        console.log("Successfully fetched template:", templateFileName);
+    // Fallback: fetch static template from production URL
+    if (templateBytes.length === 0) {
+      console.log(`Fetching template from: ${PRODUCTION_BASE_URL}/${templateFileName}`);
+      try {
+        const response = await fetch(`${PRODUCTION_BASE_URL}/${templateFileName}`, {
+          headers: { 'Accept': 'image/png,image/*' }
+        });
+        if (response.ok) {
+          templateBytes = new Uint8Array(await response.arrayBuffer());
+          usedTemplate = templateFileName;
+          console.log("Successfully fetched template:", templateFileName);
+        }
+      } catch (e) {
+        console.log("Failed to fetch from production URL:", e);
       }
-    } catch (e) {
-      console.log("Failed to fetch from production URL:", e);
     }
+
     
     // Fallback: check storage for cached templates
     if (templateBytes.length === 0) {
