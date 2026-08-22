@@ -233,6 +233,17 @@ serve(async (req) => {
     
     let templateBytes: Uint8Array = new Uint8Array();
     let usedTemplate = "";
+    let source: "ai" | "template" = "template";
+
+    // 1) Try AI generation first; falls back silently when credits run out
+    const aiBytes = await generateAiBloomer(colorTrait);
+    if (aiBytes && aiBytes.length > 0) {
+      templateBytes = aiBytes;
+      usedTemplate = "ai-generated";
+      source = "ai";
+    }
+
+
     
     // Try fetching from production URL first
     console.log(`Fetching template from: ${PRODUCTION_BASE_URL}/${templateFileName}`);
