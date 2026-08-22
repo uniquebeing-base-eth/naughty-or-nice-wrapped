@@ -388,7 +388,34 @@ const BloomTipping = () => {
     return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
   };
 
+  // Temporarily disabled — Coming Soon
+  if (TIPPING_COMING_SOON) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-[#0a1628] via-[#1a0a28] to-[#0a1628] flex items-center justify-center p-4 relative overflow-hidden">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute top-4 left-4 z-20 text-pink-300"
+          onClick={() => navigate('/')}
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+        <Card className="bg-black/50 border-pink-500/30 backdrop-blur-xl max-w-sm w-full relative z-10">
+          <CardContent className="p-10 text-center">
+            <span className="text-6xl mb-4 block">🌸</span>
+            <h2 className="text-3xl font-bold text-white mb-3">BLOOM Tipping</h2>
+            <p className="text-pink-300 text-lg font-semibold mb-2">Coming Soon</p>
+            <p className="text-pink-200/60 text-sm">
+              Comment tipping is being polished. Check back shortly.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   if (!isInMiniApp) {
+
     return (
       <div className="min-h-screen bg-gradient-to-b from-[#0a1628] via-[#1a0a28] to-[#0a1628] flex items-center justify-center p-4">
         <Card className="bg-black/40 border-pink-500/30 backdrop-blur-xl">
