@@ -293,7 +293,45 @@ const Wrapped = () => {
             <p className="text-white/30 text-xs">Made with 🌸 by @uniquebeing404</p>
           </div>
         </div>
-        
+
+        {/* Recap preview of the full wrapped */}
+        {recap && (
+          <div className={`w-full max-w-sm mt-6 transition-all duration-500 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+            <h3 className="font-display text-lg font-bold text-white/90 mb-3 text-center">
+              🎞️ Your Wrapped Recap
+            </h3>
+            <div className="grid grid-cols-2 gap-3">
+              {recapItems.map((item) => (
+                <div
+                  key={item.label}
+                  className="p-3 rounded-2xl bg-white/5 border border-white/10 text-center"
+                >
+                  <div className="text-2xl mb-1">{item.emoji}</div>
+                  <p className="font-display text-xl font-bold text-white">{item.value}</p>
+                  <p className="text-white/50 text-[11px] uppercase tracking-wide">{item.label}</p>
+                </div>
+              ))}
+            </div>
+            {(judgment.nicePoints !== undefined || judgment.naughtyPoints !== undefined) && (
+              <div className="mt-3 flex gap-3">
+                <div className="flex-1 p-3 rounded-2xl bg-green-500/10 border border-green-500/20 text-center">
+                  <p className="font-display text-lg font-bold text-green-400">
+                    {(judgment.nicePoints ?? 0).toLocaleString()}
+                  </p>
+                  <p className="text-white/50 text-[11px] uppercase">Nice moments</p>
+                </div>
+                <div className="flex-1 p-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-center">
+                  <p className="font-display text-lg font-bold text-red-400">
+                    {(judgment.naughtyPoints ?? 0).toLocaleString()}
+                  </p>
+                  <p className="text-white/50 text-[11px] uppercase">Naughty moments</p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+
         {/* Annual reminder */}
         <div className={`p-4 rounded-2xl bg-white/5 border border-white/10 w-full max-w-sm mt-4 transition-all duration-500 ${animate ? 'opacity-100' : 'opacity-0'}`}>
           <div className="flex items-center gap-2 text-amber-400 mb-1">
