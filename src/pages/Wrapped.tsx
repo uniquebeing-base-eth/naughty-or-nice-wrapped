@@ -23,14 +23,30 @@ interface SavedJudgment {
   naughtyPoints?: number;
 }
 
+interface SavedStats {
+  replies?: number;
+  likes_given?: number;
+  likes_received?: number;
+  recasts_given?: number;
+  active_days?: number;
+  silent_days?: number;
+  longest_streak?: number;
+  most_active_hour?: number;
+  top_channel?: string;
+  judgment?: SavedJudgment;
+  topEngagedUsers?: { username: string }[];
+}
+
 const Wrapped = () => {
   const { user, isSDKLoaded, isInMiniApp } = useFarcaster();
   const { toast } = useToast();
   const [judgment, setJudgment] = useState<SavedJudgment | null>(null);
+  const [recap, setRecap] = useState<SavedStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSharing, setIsSharing] = useState(false);
   const [animate, setAnimate] = useState(false);
   const [topEngagedUsers, setTopEngagedUsers] = useState<{ username: string }[]>([]);
+
 
   useEffect(() => {
     const fetchVerdict = async () => {
@@ -49,7 +65,8 @@ const Wrapped = () => {
         if (error) throw error;
 
         if (data?.stats) {
-          const stats = data.stats as { judgment?: SavedJudgment; topEngagedUsers?: { username: string }[] };
+          const stats = data.stats as SavedStats;
+          setRecap(stats);
           if (stats.judgment) {
             setJudgment(stats.judgment);
           }
@@ -57,6 +74,7 @@ const Wrapped = () => {
             setTopEngagedUsers(stats.topEngagedUsers);
           }
         }
+
       } catch (err) {
         console.error('Error fetching verdict:', err);
       } finally {
@@ -229,6 +247,17 @@ const Wrapped = () => {
   const verdictColor = judgment.isNice ? 'from-green-500 to-emerald-600' : 'from-red-500 to-rose-600';
   const verdictText = judgment.isNice ? 'NICE' : 'NAUGHTY';
 
+  const fmt = (n?: number) => (n === undefined || n === null ? '—' : n.toLocaleString());
+  const recapItems = [
+    { label: 'Replies', value: fmt(recap?.replies), emoji: '💬' },
+    { label: 'Likes given', value: fmt(recap?.likes_given), emoji: '❤️' },
+    { label: 'Likes received', value: fmt(recap?.likes_received), emoji: '✨' },
+    { label: 'Recasts given', value: fmt(recap?.recasts_given), emoji: '🔁' },
+    { label: 'Active days', value: fmt(recap?.active_days), emoji: '🔥' },
+    { label: 'Silent days', value: fmt(recap?.silent_days), emoji: '😴' },
+  ];
+
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#1a0a15] via-[#0f0a15] to-[#0a0510] px-4 py-8">
       {/* Back button */}
@@ -275,7 +304,45 @@ const Wrapped = () => {
             <p className="text-white/30 text-xs">Made with 🌸 by @uniquebeing404</p>
           </div>
         </div>
-        
+
+        {/* Recap preview of the full wrapped */}
+        {recap && (
+          <div className={`w-full max-w-sm mt-6 transition-all duration-500 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+            <h3 className="font-display text-lg font-bold text-white/90 mb-3 text-center">
+              🎞️ Your Wrapped Recap
+            </h3>
+            <div className="grid grid-cols-2 gap-3">
+              {recapItems.map((item) => (
+                <div
+                  key={item.label}
+                  className="p-3 rounded-2xl bg-white/5 border border-white/10 text-center"
+                >
+                  <div className="text-2xl mb-1">{item.emoji}</div>
+                  <p className="font-display text-xl font-bold text-white">{item.value}</p>
+                  <p className="text-white/50 text-[11px] uppercase tracking-wide">{item.label}</p>
+                </div>
+              ))}
+            </div>
+            {(judgment.nicePoints !== undefined || judgment.naughtyPoints !== undefined) && (
+              <div className="mt-3 flex gap-3">
+                <div className="flex-1 p-3 rounded-2xl bg-green-500/10 border border-green-500/20 text-center">
+                  <p className="font-display text-lg font-bold text-green-400">
+                    {(judgment.nicePoints ?? 0).toLocaleString()}
+                  </p>
+                  <p className="text-white/50 text-[11px] uppercase">Nice moments</p>
+                </div>
+                <div className="flex-1 p-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-center">
+                  <p className="font-display text-lg font-bold text-red-400">
+                    {(judgment.naughtyPoints ?? 0).toLocaleString()}
+                  </p>
+                  <p className="text-white/50 text-[11px] uppercase">Naughty moments</p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+
         {/* Annual reminder */}
         <div className={`p-4 rounded-2xl bg-white/5 border border-white/10 w-full max-w-sm mt-4 transition-all duration-500 ${animate ? 'opacity-100' : 'opacity-0'}`}>
           <div className="flex items-center gap-2 text-amber-400 mb-1">
