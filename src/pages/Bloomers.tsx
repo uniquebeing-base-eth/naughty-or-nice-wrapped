@@ -4,7 +4,7 @@ import { useFarcaster } from '@/contexts/FarcasterContext';
 import BloomersHero from '@/components/bloomers/BloomersHero';
 import BloomersTeaser from '@/components/bloomers/BloomersTeaser';
 import BloomersVerdict from '@/components/bloomers/BloomersVerdict';
-import BloomersGifts from '@/components/bloomers/BloomersGifts';
+import BloomersVerdict from '@/components/bloomers/BloomersVerdict';
 import BloomersMint from '@/components/bloomers/BloomersMint';
 import BloomersGallery from '@/components/bloomers/BloomersGallery';
 import { Button } from '@/components/ui/button';
