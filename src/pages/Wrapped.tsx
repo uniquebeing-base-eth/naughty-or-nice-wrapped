@@ -65,7 +65,8 @@ const Wrapped = () => {
         if (error) throw error;
 
         if (data?.stats) {
-          const stats = data.stats as { judgment?: SavedJudgment; topEngagedUsers?: { username: string }[] };
+          const stats = data.stats as SavedStats;
+          setRecap(stats);
           if (stats.judgment) {
             setJudgment(stats.judgment);
           }
@@ -73,6 +74,7 @@ const Wrapped = () => {
             setTopEngagedUsers(stats.topEngagedUsers);
           }
         }
+
       } catch (err) {
         console.error('Error fetching verdict:', err);
       } finally {
