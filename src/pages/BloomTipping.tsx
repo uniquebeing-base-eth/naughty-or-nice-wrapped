@@ -14,7 +14,11 @@ import { base } from 'viem/chains';
 import Snowfall from '@/components/Snowfall';
 import { BLOOM_TOKEN_ADDRESS, BLOOM_TIPPING_ADDRESS, BLOOM_TIPPING_ABI } from '@/config/wagmi';
 
+// Feature flag — tipping temporarily disabled
+const TIPPING_COMING_SOON = true;
+
 // Quick approve presets
+
 const APPROVE_PRESETS = [
   { label: '100K 🌸', value: '100000' },
   { label: '500K 🌸', value: '500000' },
