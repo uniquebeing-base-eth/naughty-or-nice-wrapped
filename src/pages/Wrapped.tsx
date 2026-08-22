@@ -23,14 +23,30 @@ interface SavedJudgment {
   naughtyPoints?: number;
 }
 
+interface SavedStats {
+  replies?: number;
+  likes_given?: number;
+  likes_received?: number;
+  recasts_given?: number;
+  active_days?: number;
+  silent_days?: number;
+  longest_streak?: number;
+  most_active_hour?: number;
+  top_channel?: string;
+  judgment?: SavedJudgment;
+  topEngagedUsers?: { username: string }[];
+}
+
 const Wrapped = () => {
   const { user, isSDKLoaded, isInMiniApp } = useFarcaster();
   const { toast } = useToast();
   const [judgment, setJudgment] = useState<SavedJudgment | null>(null);
+  const [recap, setRecap] = useState<SavedStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSharing, setIsSharing] = useState(false);
   const [animate, setAnimate] = useState(false);
   const [topEngagedUsers, setTopEngagedUsers] = useState<{ username: string }[]>([]);
+
 
   useEffect(() => {
     const fetchVerdict = async () => {
