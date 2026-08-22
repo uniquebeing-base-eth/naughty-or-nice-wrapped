@@ -387,7 +387,7 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ imageUrl: publicUrl.publicUrl, colorTrait }),
+      JSON.stringify({ imageUrl: publicUrl.publicUrl, colorTrait, source }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
 
