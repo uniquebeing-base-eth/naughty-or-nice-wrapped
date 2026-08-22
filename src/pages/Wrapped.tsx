@@ -247,6 +247,17 @@ const Wrapped = () => {
   const verdictColor = judgment.isNice ? 'from-green-500 to-emerald-600' : 'from-red-500 to-rose-600';
   const verdictText = judgment.isNice ? 'NICE' : 'NAUGHTY';
 
+  const fmt = (n?: number) => (n === undefined || n === null ? '—' : n.toLocaleString());
+  const recapItems = [
+    { label: 'Replies', value: fmt(recap?.replies), emoji: '💬' },
+    { label: 'Likes given', value: fmt(recap?.likes_given), emoji: '❤️' },
+    { label: 'Likes received', value: fmt(recap?.likes_received), emoji: '✨' },
+    { label: 'Recasts given', value: fmt(recap?.recasts_given), emoji: '🔁' },
+    { label: 'Active days', value: fmt(recap?.active_days), emoji: '🔥' },
+    { label: 'Silent days', value: fmt(recap?.silent_days), emoji: '😴' },
+  ];
+
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#1a0a15] via-[#0f0a15] to-[#0a0510] px-4 py-8">
       {/* Back button */}
