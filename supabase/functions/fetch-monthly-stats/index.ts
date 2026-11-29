@@ -39,6 +39,24 @@ serve(async (req) => {
 
     console.log(`Fetching monthly stats for FID: ${fid}, Month: ${monthName} ${year}`);
 
+    // Refresh profile counts on every visit; activity stats remain cached for the month.
+    let user: any = null;
+    try {
+      const userResponse = await fetch(
+        `https://api.neynar.com/v2/farcaster/user/bulk?fids=${fid}`,
+        { headers: { 'accept': 'application/json', 'x-api-key': NEYNAR_API_KEY } }
+      );
+      if (userResponse.ok) {
+        const userData = await userResponse.json();
+        user = userData.users?.[0] ?? null;
+        console.log(`Refreshed Neynar profile for ${user?.username ?? fid}`);
+      } else {
+        console.error('Neynar user API error:', await userResponse.text());
+      }
+    } catch (e) {
+      console.error('Neynar user API failed:', e);
+    }
+
     // Check if we already have saved stats for this month
     const { data: existingStats, error: fetchError } = await supabase
       .from('monthly_wrapped_stats')
@@ -51,27 +69,11 @@ serve(async (req) => {
       console.log(`Found existing stats for FID ${fid}, month ${monthKey}`);
       return new Response(JSON.stringify({ 
         stats: { ...existingStats.stats, judgment: existingStats.judgment },
-        user: existingStats.user_data,
+        user: user ?? existingStats.user_data,
         energy_result: existingStats.energy_result
       }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
-    }
-
-    // Fetch user profile
-    let user: any = null;
-    try {
-      const userResponse = await fetch(
-        `https://api.neynar.com/v2/farcaster/user/bulk?fids=${fid}`,
-        { headers: { 'accept': 'application/json', 'x-api-key': NEYNAR_API_KEY } }
-      );
-      if (userResponse.ok) {
-        const userData = await userResponse.json();
-        user = userData.users?.[0];
-        console.log(`User: ${user?.username}`);
-      }
-    } catch (e) {
-      console.error('Neynar user API failed:', e);
     }
 
     // Fallback user data

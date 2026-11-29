@@ -9,6 +9,8 @@ export interface MonthlyStats {
   fid: number;
   username: string;
   pfp: string;
+  followerCount: number | null;
+  followingCount: number | null;
   totalCasts: number;
   replies: number;
   likesReceived: number;

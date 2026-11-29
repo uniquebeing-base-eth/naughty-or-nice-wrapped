@@ -6,13 +6,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { FarcasterProvider } from "@/contexts/FarcasterContext";
-import Index from "./pages/Index";
 import Share from "./pages/Share";
 import Bloomers from "./pages/Bloomers";
 import BloomTipping from "./pages/BloomTipping";
 import Wrapped from "./pages/Wrapped";
 import Energy from "./pages/Energy";
 import NotFound from "./pages/NotFound";
+import WrappedApp from "./components/WrappedApp";
 
 const queryClient = new QueryClient();
 
@@ -25,7 +25,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<Index />} />
+              <Route path="/" element={<WrappedApp />} />
               <Route path="/share" element={<Share />} />
               <Route path="/bloomers" element={<Bloomers />} />
               <Route path="/bloom-tipping" element={<BloomTipping />} />

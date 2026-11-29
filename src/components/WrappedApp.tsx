@@ -23,6 +23,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import html2canvas from 'html2canvas';
 import { ExternalLink } from 'lucide-react';
+import { getFarcasterAccountCounts } from '@/lib/farcaster-account-stats';
 
 
 const FARCASTER_MINIAPP_URL = 'https://farcaster.xyz/miniapps/m0Hnzx2HWtB5/naughty-or-nice-wrapped';
@@ -66,6 +67,7 @@ const WrappedApp = () => {
     fid: user?.fid || 12345,
     username: user?.username || 'uniquebeing404',
     pfp: user?.pfpUrl || 'https://api.dicebear.com/7.x/avataaars/svg?seed=uniquebeing404',
+    followerCount: null, followingCount: null,
     totalCasts: 0, replies: 0, likesReceived: 0, recastsReceived: 0,
     activeDays: 0, longestStreak: 0, mostActiveHour: 12,
     mostRepliedCast: null, peakMoment: null,
@@ -79,7 +81,7 @@ const WrappedApp = () => {
   useEffect(() => {
     const fetchStats = async () => {
       if (!user?.fid) {
-        setStats(prev => ({ ...prev, totalCasts: 50 + Math.floor(Math.random() * 100), replies: 30 + Math.floor(Math.random() * 50), likesReceived: 200 + Math.floor(Math.random() * 300), recastsReceived: 50 + Math.floor(Math.random() * 100), activeDays: 15 + Math.floor(Math.random() * 15), longestStreak: 3 + Math.floor(Math.random() * 7) }));
+        setStats(prev => ({ ...prev, followerCount: null, followingCount: null, totalCasts: 50 + Math.floor(Math.random() * 100), replies: 30 + Math.floor(Math.random() * 50), likesReceived: 200 + Math.floor(Math.random() * 300), recastsReceived: 50 + Math.floor(Math.random() * 100), activeDays: 15 + Math.floor(Math.random() * 15), longestStreak: 3 + Math.floor(Math.random() * 7) }));
         setIsFetchingStats(false);
         return;
       }
@@ -87,11 +89,14 @@ const WrappedApp = () => {
         const { data, error } = await supabase.functions.invoke('fetch-monthly-stats', { body: { fid: user.fid } });
         if (error) throw error;
         if (data?.stats) {
+          const accountCounts = getFarcasterAccountCounts(data.user);
           setStats(prev => ({ 
             ...prev, 
             fid: user.fid, 
             username: user.username, 
             pfp: user.pfpUrl,
+            followerCount: accountCounts.followerCount,
+            followingCount: accountCounts.followingCount,
             totalCasts: data.stats.totalCasts || 0,
             replies: data.stats.replies || 0, 
             likesReceived: data.stats.likesReceived || 0, 
@@ -119,7 +124,7 @@ const WrappedApp = () => {
           }
         }
       } catch {
-        setStats(prev => ({ ...prev, fid: user.fid, username: user.username, pfp: user.pfpUrl, totalCasts: 75, replies: 40, likesReceived: 300, recastsReceived: 80, activeDays: 20, longestStreak: 5, month: 'December', year: 2025 }));
+        setStats(prev => ({ ...prev, fid: user.fid, username: user.username, pfp: user.pfpUrl, followerCount: null, followingCount: null, totalCasts: 75, replies: 40, likesReceived: 300, recastsReceived: 80, activeDays: 20, longestStreak: 5, month: 'December', year: 2025 }));
       } finally { setIsFetchingStats(false); }
     };
     if (isSDKLoaded) fetchStats();
@@ -541,7 +546,14 @@ const WrappedApp = () => {
   const renderSlide = () => {
     // Welcome slide
     if (currentSlide === 0) {
-      return <WelcomeSlide username={stats.username} pfp={stats.pfp} />;
+      return (
+        <WelcomeSlide
+          username={stats.username}
+          pfp={stats.pfp}
+          followerCount={stats.followerCount}
+          followingCount={stats.followingCount}
+        />
+      );
     }
     
     // Stats slides
@@ -621,7 +633,14 @@ const WrappedApp = () => {
       );
     }
 
-    return <WelcomeSlide username={stats.username} pfp={stats.pfp} />;
+    return (
+      <WelcomeSlide
+        username={stats.username}
+        pfp={stats.pfp}
+        followerCount={stats.followerCount}
+        followingCount={stats.followingCount}
+      />
+    );
   };
 
   // Calculate progress - don't count quiz internals in main progress

@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 interface WelcomeSlideProps {
   username: string;
   pfp: string;
+  followerCount: number | null;
+  followingCount: number | null;
 }
 
 const welcomeTexts = [
@@ -17,7 +19,7 @@ const welcomeTexts = [
 { main: "Jingle bells, your December tells 🔔", sub: "Your posts have a story to tell!" },
 ];
 
-const WelcomeSlide = ({ username, pfp }: WelcomeSlideProps) => {
+const WelcomeSlide = ({ username, pfp, followerCount, followingCount }: WelcomeSlideProps) => {
   const [animate, setAnimate] = useState(false);
   const navigate = useNavigate();
   
@@ -94,6 +96,21 @@ const WelcomeSlide = ({ username, pfp }: WelcomeSlideProps) => {
         }`}
       >
         <span className="text-christmas-gold font-bold text-lg">@{username}</span>
+      </div>
+
+      <div className={`mt-5 grid w-full max-w-sm grid-cols-2 gap-3 transition-all duration-700 delay-650 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className="rounded-xl border-2 border-christmas-gold/40 bg-christmas-green px-4 py-3">
+          <p className="font-display text-2xl font-bold text-christmas-gold">
+            {followerCount === null ? '—' : followerCount.toLocaleString()}
+          </p>
+          <p className="text-sm font-semibold text-christmas-snow">Followers</p>
+        </div>
+        <div className="rounded-xl border-2 border-christmas-gold/40 bg-christmas-red px-4 py-3">
+          <p className="font-display text-2xl font-bold text-christmas-gold">
+            {followingCount === null ? '—' : followingCount.toLocaleString()}
+          </p>
+          <p className="text-sm font-semibold text-christmas-snow">Following</p>
+        </div>
       </div>
 
       {/* Tip BLOOM Button */}
