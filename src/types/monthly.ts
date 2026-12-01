@@ -33,7 +33,7 @@ export interface MonthlyStats {
   lateNightPosts: number;
   hasGapReturn: boolean;
   flavorTitles: string[];
-  month: string;
+  periodLabel: string;
   year: number;
   topEngagedUsers: TopEngagedUser[];
 }

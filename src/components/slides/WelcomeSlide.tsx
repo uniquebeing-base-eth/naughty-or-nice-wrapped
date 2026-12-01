@@ -1,27 +1,25 @@
 
 import { useEffect, useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Coins } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 interface WelcomeSlideProps {
   username: string;
   pfp: string;
+  year: number;
+  periodLabel: string;
   followerCount: number | null;
   followingCount: number | null;
 }
 
 const welcomeTexts = [
-{ main: "Ho ho ho... we’ve been spying on your December 👀", sub: "Ready to see if you’ve been naughty or nice?" },
-{ main: "Santa’s elves stalked your December casts 🎅", sub: "It’s reveal time!" },
-{ main: "December is almost wrapped up... 🎄", sub: "But first, let’s rate your timeline vibes!" },
-{ main: "The North Pole audited your December energy ❄️", sub: "Nice? Naughty? Or somewhere in between?" },
-{ main: "Jingle bells, your December tells 🔔", sub: "Your posts have a story to tell!" },
+{ main: "Ho ho ho... we’ve been keeping score all year 👀", sub: "Ready to see if you’ve been naughty or nice?" },
+{ main: "Santa’s elves reviewed your yearly casts 🎅", sub: "It’s reveal time!" },
+{ main: "Your year on Farcaster is wrapped up... 🎄", sub: "Let’s rate your timeline vibes!" },
+{ main: "The North Pole audited your year of energy ❄️", sub: "Nice? Naughty? Or somewhere in between?" },
+{ main: "Jingle bells, your year tells 🔔", sub: "Your posts have a story to tell!" },
 ];
 
-const WelcomeSlide = ({ username, pfp, followerCount, followingCount }: WelcomeSlideProps) => {
+const WelcomeSlide = ({ username, pfp, year, periodLabel, followerCount, followingCount }: WelcomeSlideProps) => {
   const [animate, setAnimate] = useState(false);
-  const navigate = useNavigate();
   
   const welcomeText = useMemo(() => welcomeTexts[Math.floor(Math.random() * welcomeTexts.length)], []);
 
@@ -55,8 +53,9 @@ const WelcomeSlide = ({ username, pfp, followerCount, followingCount }: WelcomeS
           animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
         }`}
       >
-        <span className="text-christmas-snow">December</span>
+        <span className="text-christmas-snow">{year}</span>
       </h1>
+      <p className="mb-3 text-sm font-semibold text-christmas-gold">{periodLabel}</p>
       <h2
         className={`font-display text-3xl md:text-4xl font-bold mb-2 transition-all duration-700 delay-300 ${
           animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
@@ -100,29 +99,19 @@ const WelcomeSlide = ({ username, pfp, followerCount, followingCount }: WelcomeS
 
       <div className={`mt-5 grid w-full max-w-sm grid-cols-2 gap-3 transition-all duration-700 delay-650 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <div className="rounded-xl border-2 border-christmas-gold/40 bg-christmas-green px-4 py-3">
-          <p className="font-display text-2xl font-bold text-christmas-gold">
+          <p className="font-display text-3xl font-bold text-christmas-gold">
             {followerCount === null ? '—' : followerCount.toLocaleString()}
           </p>
           <p className="text-sm font-semibold text-christmas-snow">Followers</p>
         </div>
         <div className="rounded-xl border-2 border-christmas-gold/40 bg-christmas-red px-4 py-3">
-          <p className="font-display text-2xl font-bold text-christmas-gold">
+          <p className="font-display text-3xl font-bold text-christmas-gold">
             {followingCount === null ? '—' : followingCount.toLocaleString()}
           </p>
           <p className="text-sm font-semibold text-christmas-snow">Following</p>
         </div>
       </div>
 
-      {/* Tip BLOOM Button */}
-      <Button
-        onClick={() => navigate('/bloom-tipping')}
-        className={`mt-6 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-3 rounded-full font-bold gap-2 shadow-lg shadow-purple-500/30 border border-purple-400/30 transition-all duration-700 delay-700 ${
-          animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}
-      >
-        <Coins className="w-4 h-4" />
-        Tip BLOOM
-      </Button>
     </div>
   );
 };

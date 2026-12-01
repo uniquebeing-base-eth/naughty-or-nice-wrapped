@@ -1,20 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getYearToDateBounds } from "../_shared/year-to-date.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-
-// Get current month boundaries
-const getCurrentMonthBounds = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const start = new Date(year, month, 1, 0, 0, 0, 0);
-  const end = new Date(year, month + 1, 0, 23, 59, 59, 999);
-  return { start, end, monthName: start.toLocaleString('en-US', { month: 'long' }), year };
 };
 
 
@@ -34,12 +24,12 @@ serve(async (req) => {
     if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error('Supabase configuration missing');
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-    const { start: monthStart, end: monthEnd, monthName, year } = getCurrentMonthBounds();
-    const monthKey = `${year}-${String(monthStart.getMonth() + 1).padStart(2, '0')}`;
+    const { start: yearStart, end: rangeEnd, year, periodLabel } = getYearToDateBounds();
+    const yearKey = `${year}-annual`;
 
-    console.log(`Fetching monthly stats for FID: ${fid}, Month: ${monthName} ${year}`);
+    console.log(`Fetching year-to-date stats for FID: ${fid}, Period: ${periodLabel}`);
 
-    // Refresh profile counts on every visit; activity stats remain cached for the month.
+    // Refresh current profile counts on every visit.
     let user: any = null;
     try {
       const userResponse = await fetch(
@@ -57,38 +47,28 @@ serve(async (req) => {
       console.error('Neynar user API failed:', e);
     }
 
-    // Check if we already have saved stats for this month
+    // Keep an annual record for a stable verdict and saved energy result, but refresh activity totals.
     const { data: existingStats, error: fetchError } = await supabase
       .from('monthly_wrapped_stats')
       .select('*')
       .eq('fid', fid)
-      .eq('month_key', monthKey)
+      .eq('month_key', yearKey)
       .maybeSingle();
 
-    if (existingStats && !fetchError) {
-      console.log(`Found existing stats for FID ${fid}, month ${monthKey}`);
-      return new Response(JSON.stringify({ 
-        stats: { ...existingStats.stats, judgment: existingStats.judgment },
-        user: user ?? existingStats.user_data,
-        energy_result: existingStats.energy_result
-      }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    if (fetchError) console.error('Could not read the previous annual record:', fetchError.message);
 
-    // Fallback user data
+    // Reuse the last known profile only when Neynar cannot provide the current profile.
     if (!user) {
-      user = { fid, username: `user${fid}`, display_name: 'Farcaster User', pfp_url: null };
+      user = existingStats?.user_data ?? { fid, username: `user${fid}`, display_name: 'Farcaster User', pfp_url: null };
     }
 
-    // Fetch user's casts with pagination - fetch more to get accurate active days
+    // Fetch all casts back to January 1 so the annual totals and active days are complete.
     let allCasts: any[] = [];
     let cursor: string | null = null;
     let fetchCount = 0;
-    const maxFetches = 15; // Increased to get more accurate data for very active users
     let foundOldCasts = false;
 
-    while (fetchCount < maxFetches && !foundOldCasts) {
+    while (!foundOldCasts) {
       const castsUrl: string = cursor
         ? `https://api.neynar.com/v2/farcaster/feed/user/casts?fid=${fid}&limit=150&cursor=${cursor}`
         : `https://api.neynar.com/v2/farcaster/feed/user/casts?fid=${fid}&limit=150`;
@@ -99,8 +79,8 @@ serve(async (req) => {
       });
 
       if (!castsResponse.ok) {
-        console.error('Neynar casts API error:', await castsResponse.text());
-        break;
+        console.error('Neynar casts API error:', castsResponse.status);
+        throw new Error(`Neynar casts request failed with status ${castsResponse.status}`);
       }
 
       const castsData: any = await castsResponse.json();
@@ -109,10 +89,10 @@ serve(async (req) => {
 
       if (casts.length === 0) break;
       
-      // Check if we've gone past the start of the month (optimization - stop early)
+      // Stop after the page that crosses January 1; the filter below removes older casts.
       const oldestCastDate = casts.length > 0 ? new Date(casts[casts.length - 1].timestamp) : null;
-      if (oldestCastDate && oldestCastDate < monthStart) {
-        console.log(`Reached casts before ${monthName}, stopping pagination`);
+      if (oldestCastDate && oldestCastDate < yearStart) {
+        console.log(`Reached casts before January 1, ${year}; stopping pagination`);
         foundOldCasts = true;
       }
       
@@ -124,17 +104,17 @@ serve(async (req) => {
 
     console.log(`Total casts fetched: ${allCasts.length} across ${fetchCount} pages`);
 
-    // Filter for current month only
-    const monthCasts = allCasts.filter((cast: any) => {
+    // Keep only casts from January 1 through the time this request began.
+    const yearCasts = allCasts.filter((cast: any) => {
       const castDate = new Date(cast.timestamp);
-      return castDate >= monthStart && castDate <= monthEnd;
+      return castDate >= yearStart && castDate <= rangeEnd;
     });
 
-    console.log(`Casts in ${monthName}: ${monthCasts.length}`);
+    console.log(`Casts in ${periodLabel}: ${yearCasts.length}`);
 
-    // Calculate monthly stats
-    const totalCasts = monthCasts.length;
-    const replies = monthCasts.filter((cast: any) => cast.parent_hash).length;
+    // Calculate annual stats
+    const totalCasts = yearCasts.length;
+    const replies = yearCasts.filter((cast: any) => cast.parent_hash).length;
 
     // Engagement metrics
     let totalLikesReceived = 0;
@@ -147,7 +127,7 @@ serve(async (req) => {
     // Track users the person engages with (replies to) and who engages with them
     const engagementMap: Map<string, { username: string; fid: number; count: number }> = new Map();
 
-    monthCasts.forEach((cast: any) => {
+    yearCasts.forEach((cast: any) => {
       const likes = cast.reactions?.likes_count || 0;
       const recasts = cast.reactions?.recasts_count || 0;
       const repliesCount = cast.replies?.count || 0;
@@ -217,7 +197,7 @@ serve(async (req) => {
 
     // Active days and streak
     const activeDaysSet = new Set(
-      monthCasts.map((cast: any) => new Date(cast.timestamp).toISOString().split('T')[0])
+      yearCasts.map((cast: any) => new Date(cast.timestamp).toISOString().split('T')[0])
     );
     const activeDays = activeDaysSet.size;
 
@@ -242,14 +222,14 @@ serve(async (req) => {
 
     // Most active hour
     const hourCounts: Record<number, number> = {};
-    monthCasts.forEach((cast: any) => {
+    yearCasts.forEach((cast: any) => {
       const hour = new Date(cast.timestamp).getHours();
       hourCounts[hour] = (hourCounts[hour] || 0) + 1;
     });
     const mostActiveHour = Object.entries(hourCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '12';
 
     // Detect "naughty" moments (spikes, late-night high engagement, gaps)
-    const lateNightCasts = monthCasts.filter((cast: any) => {
+    const lateNightCasts = yearCasts.filter((cast: any) => {
       const hour = new Date(cast.timestamp).getHours();
       const engagement = (cast.reactions?.likes_count || 0) + (cast.reactions?.recasts_count || 0);
       return (hour >= 23 || hour <= 4) && engagement > 10;
@@ -379,6 +359,8 @@ serve(async (req) => {
       username: sanitizeText(user.username, 100) || `user${fid}`,
       display_name: sanitizeText(user.display_name, 200) || 'Farcaster User',
       pfp_url: user.pfp_url ? String(user.pfp_url) : null,
+      follower_count: Number.isSafeInteger(user.follower_count) && user.follower_count >= 0 ? user.follower_count : null,
+      following_count: Number.isSafeInteger(user.following_count) && user.following_count >= 0 ? user.following_count : null,
     };
 
     const stats = {
@@ -394,32 +376,33 @@ serve(async (req) => {
       lateNightPosts: Number(lateNightCasts.length),
       hasGapReturn: Boolean(hasGapReturn),
       flavorTitles: flavorTitles.map((t: string) => String(t)),
-      month: String(monthName),
+      periodLabel: String(periodLabel),
       year: Number(year),
-      monthKey: String(monthKey),
+      monthKey: String(yearKey),
       topEngagedUsers: cleanTopEngagedUsers,
     };
 
-    const cleanJudgment = {
+    const calculatedJudgment = {
       score: Number(score),
       isNice: Boolean(isNice),
       badge: String(badge),
       nicePoints: Number(nicePoints),
       naughtyPoints: Number(naughtyPoints),
     };
+    const cleanJudgment = existingStats?.judgment ?? calculatedJudgment;
 
-    console.log('Monthly stats calculated:', { totalCasts, replies, likesReceived: totalLikesReceived, activeDays, score, isNice });
+    console.log('Yearly stats calculated:', { totalCasts, replies, likesReceived: totalLikesReceived, activeDays, score, isNice });
 
     // Save stats to database
     const dataToSave = {
       fid: Number(fid),
-      month_key: String(monthKey),
+      month_key: String(yearKey),
       stats: stats,
       judgment: cleanJudgment,
       user_data: cleanUser,
     };
 
-    console.log('Saving data for FID:', fid, 'month_key:', monthKey);
+    console.log('Saving annual data for FID:', fid, 'month_key:', yearKey);
     console.log('Data to save structure:', JSON.stringify(dataToSave).substring(0, 500));
 
     // Try to insert first
@@ -442,22 +425,22 @@ serve(async (req) => {
             user_data: cleanUser,
           })
           .eq('fid', Number(fid))
-          .eq('month_key', String(monthKey));
+          .eq('month_key', String(yearKey));
 
         if (updateError) {
           console.error('Failed to update monthly stats:', updateError);
         } else {
-          console.log('Monthly stats updated successfully for FID:', fid);
+          console.log('Annual stats updated successfully for FID:', fid);
         }
       } else {
         console.error('Failed to insert monthly stats:', insertError);
       }
     } else {
-      console.log('Monthly stats saved successfully for FID:', fid, 'insertData:', insertData);
+    console.log('Annual stats saved successfully for FID:', fid, 'insertData:', insertData);
     }
 
     // Return with cleaned judgment and user
-    return new Response(JSON.stringify({ stats: { ...stats, judgment: cleanJudgment }, user: cleanUser }), {
+    return new Response(JSON.stringify({ stats: { ...stats, judgment: cleanJudgment }, user: cleanUser, energy_result: existingStats?.energy_result ?? null }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (error: unknown) {

@@ -82,7 +82,7 @@ const MonthlyJudgmentSlide = ({ stats, judgment, onShare, isGeneratingShare = fa
 
         <div className="relative z-10">
           <div className={`text-[9px] uppercase tracking-[0.12em] text-christmas-gold font-bold mb-2 transition-all duration-700 delay-200 ${animate ? 'opacity-100' : 'opacity-0'}`}>
-            ✨ {stats.month} Wrapped — {stats.year} ✨
+            ✨ {stats.year} Yearly Wrapped ✨
           </div>
 
           <div className={`flex flex-col items-center mb-2 transition-all duration-700 delay-300 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>

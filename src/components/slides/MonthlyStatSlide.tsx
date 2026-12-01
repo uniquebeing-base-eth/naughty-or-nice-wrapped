@@ -98,7 +98,7 @@ const MonthlyStatSlide = ({ slide, stats, onShare, isGeneratingShare = false }: 
         <div className="relative z-10">
           {/* Month tag */}
           <div className="text-[9px] uppercase tracking-[0.12em] text-christmas-gold/80 font-bold mb-2">
-            ✨ {stats.month} {stats.year} ✨
+            ✨ {stats.periodLabel} ✨
           </div>
 
           {/* Emoji */}

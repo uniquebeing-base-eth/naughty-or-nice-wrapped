@@ -28,6 +28,12 @@ import { getFarcasterAccountCounts } from '@/lib/farcaster-account-stats';
 
 const FARCASTER_MINIAPP_URL = 'https://farcaster.xyz/miniapps/m0Hnzx2HWtB5/naughty-or-nice-wrapped';
 
+const getCurrentPeriodLabel = () => {
+  const now = new Date();
+  const today = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(now);
+  return `January 1 – ${today}, ${now.getUTCFullYear()}`;
+};
+
 
 const FarcasterOnlyGuard = () => (
   <div className="relative min-h-screen overflow-hidden flex items-center justify-center">
@@ -39,7 +45,7 @@ const FarcasterOnlyGuard = () => (
         <div className="text-6xl mb-6">🎄</div>
         <h1 className="font-display text-3xl font-bold text-christmas-gold mb-4">Naughty or Nice Wrapped</h1>
         <p className="text-christmas-snow/90 text-lg mb-2">This experience is exclusively available on Farcaster!</p>
-        <p className="text-christmas-snow/60 text-sm mb-8">Open the Farcaster app to discover if you made Santa's nice list or naughty list this year. Your 2025 Farcaster journey awaits! ❄️</p>
+        <p className="text-christmas-snow/60 text-sm mb-8">Open the Farcaster app to discover if you made Santa's nice list or naughty list this year. Your yearly Farcaster journey awaits! ❄️</p>
         <Button onClick={() => window.open(FARCASTER_MINIAPP_URL, '_blank')} className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 text-white px-8 py-4 rounded-full font-bold gap-2 text-lg shadow-lg shadow-purple-500/30 border-2 border-purple-400/30">
           <ExternalLink className="w-5 h-5" />
           Open in Farcaster
@@ -72,7 +78,7 @@ const WrappedApp = () => {
     activeDays: 0, longestStreak: 0, mostActiveHour: 12,
     mostRepliedCast: null, peakMoment: null,
     lateNightPosts: 0, hasGapReturn: false, flavorTitles: [],
-    month: 'December', year: 2025, topEngagedUsers: [],
+    periodLabel: getCurrentPeriodLabel(), year: new Date().getUTCFullYear(), topEngagedUsers: [],
   });
 
   // Store saved judgment from API
@@ -109,8 +115,8 @@ const WrappedApp = () => {
             lateNightPosts: data.stats.lateNightPosts || 0,
             hasGapReturn: data.stats.hasGapReturn || false,
             flavorTitles: data.stats.flavorTitles || [],
-            month: data.stats.month || 'December',
-            year: data.stats.year || 2025,
+            periodLabel: data.stats.periodLabel || getCurrentPeriodLabel(),
+            year: data.stats.year || new Date().getUTCFullYear(),
             topEngagedUsers: data.stats.topEngagedUsers || [],
           }));
           
@@ -124,7 +130,7 @@ const WrappedApp = () => {
           }
         }
       } catch {
-        setStats(prev => ({ ...prev, fid: user.fid, username: user.username, pfp: user.pfpUrl, followerCount: null, followingCount: null, totalCasts: 75, replies: 40, likesReceived: 300, recastsReceived: 80, activeDays: 20, longestStreak: 5, month: 'December', year: 2025 }));
+        setStats(prev => ({ ...prev, fid: user.fid, username: user.username, pfp: user.pfpUrl, followerCount: null, followingCount: null, totalCasts: 75, replies: 40, likesReceived: 300, recastsReceived: 80, activeDays: 20, longestStreak: 5, periodLabel: getCurrentPeriodLabel(), year: new Date().getUTCFullYear() }));
       } finally { setIsFetchingStats(false); }
     };
     if (isSDKLoaded) fetchStats();
@@ -231,7 +237,7 @@ const WrappedApp = () => {
 
   const handleShare = async () => {
     const topTags = getTopUserTags();
-    const shareText = `December Naughty-or-Nice Wrapped by @uniquebeing404 ✨\n\nI'm ${judgment.score}% ${judgment.isNice ? 'NICE' : 'NAUGHTY'} — ${judgment.badge}!\n\nThe timeline has spoken. 🎅${topTags}`;
+    const shareText = `${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 ✨\n\nI'm ${judgment.score}% ${judgment.isNice ? 'NICE' : 'NAUGHTY'} — ${judgment.badge}!\n\nThe timeline has spoken. 🎅${topTags}`;
     
     setIsGeneratingShare(true);
 
@@ -299,7 +305,7 @@ const WrappedApp = () => {
     if (!personality) return;
     
     const topTags = getTopUserTags();
-    const shareText = `🎅✨ December Naughty-or-Nice Wrapped by @uniquebeing404 read my energy!\n\nApparently I'm ${personality.name} — ${personality.shareCaption}${topTags}`;
+    const shareText = `🎅✨ ${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 — my energy!\n\nApparently I'm ${personality.name} — ${personality.shareCaption}${topTags}`;
     
     setIsGeneratingShare(true);
 
@@ -368,50 +374,50 @@ const WrappedApp = () => {
     return `\n\n${tags}`;
   };
 
-  // Stat slide share handler - fun December-themed captions with top user tags
+  // Stat slide share handler - fun yearly captions with top user tags
   const handleStatShare = async (slide: typeof slides[0]) => {
     const topTags = getTopUserTags();
     
     const funCaptions: Record<string, string[]> = {
       'total-casts': [
-        `I dropped ${slide.value} casts in December 🎄\n\nSanta saw every single one.\nNo regrets.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
-        `${slide.value} casts this December.\n\nI talked my talk.\nThe timeline listened.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 🎅`,
-        `December gave me ${slide.value} things to say.\n\nI said them all.\nLoudly.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 🔥`,
+        `I dropped ${slide.value} casts this year 🎄\n\nSanta saw every single one.\nNo regrets.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
+        `${slide.value} casts this year.\n\nI talked my talk.\nThe timeline listened.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 🎅`,
+        `This year gave me ${slide.value} things to say.\n\nI said them all.\nLoudly.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 🔥`,
       ],
       'replies-received': [
-        `${slide.value} people replied to me in December 💬\n\nI started conversations.\nThey couldn't resist.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
-        `December brought me ${slide.value} replies.\n\nI said things.\nPeople had opinions.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 🎄`,
-        `${slide.value} replies this December.\n\nMy casts? Irresistible.\nMy takes? Undeniable.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 🎅`,
+        `${slide.value} people replied to me this year 💬\n\nI started conversations.\nThey couldn't resist.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
+        `This year brought me ${slide.value} replies.\n\nI said things.\nPeople had opinions.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 🎄`,
+        `${slide.value} replies this year.\n\nMy casts? Irresistible.\nMy takes? Undeniable.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 🎅`,
       ],
       'recasts-received': [
-        `My words traveled ${slide.value} times in December 🔄\n\nPeople didn't just read.\nThey spread the gospel.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
-        `${slide.value} recasts this December.\n\nMy energy? Contagious.\nMy influence? Growing.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 🎄`,
-        `December saw ${slide.value} people share my thoughts.\n\nI'm basically a movement now.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 🚀`,
+        `My words traveled ${slide.value} times this year 🔄\n\nPeople didn't just read.\nThey spread the gospel.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
+        `${slide.value} recasts this year.\n\nMy energy? Contagious.\nMy influence? Growing.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 🎄`,
+        `This year saw ${slide.value} people share my thoughts.\n\nI'm basically a movement now.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 🚀`,
       ],
       'likes-received': [
-        `${slide.value} hearts collected in December ❤️\n\nThe timeline loved me.\nRepeatedly.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
-        `December brought me ${slide.value} likes.\n\nI'm not saying I'm lovable.\nBut the numbers don't lie.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 💙`,
-        `${slide.value} people smashed that heart button for me in December.\n\nValidation: unlocked.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 🎅`,
+        `${slide.value} hearts collected this year ❤️\n\nThe timeline loved me.\nRepeatedly.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
+        `This year brought me ${slide.value} likes.\n\nI'm not saying I'm lovable.\nBut the numbers don't lie.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 💙`,
+        `${slide.value} people smashed that heart button for me this year.\n\nValidation: unlocked.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 🎅`,
       ],
       'active-days': [
-        `I showed up ${slide.value} days in December 🔥\n\nConsistency is my love language.\nThe timeline knows.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
-        `${slide.value} active days this December.\n\nI didn't miss a beat.\nThe elves were impressed.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 🎄`,
-        `December saw me online ${slide.value} days.\n\nTouch grass?\nNever heard of her.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 😈`,
+        `I showed up ${slide.value} days this year 🔥\n\nConsistency is my love language.\nThe timeline knows.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
+        `${slide.value} active days this year.\n\nI didn't miss a beat.\nThe elves were impressed.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 🎄`,
+        `This year saw me online ${slide.value} days.\n\nTouch grass?\nNever heard of her.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 😈`,
       ],
       'peak-moment': [
-        `My biggest December moment hit ${slide.value} total engagement ⚡\n\nOne cast.\nMaximum chaos.\nMain character activated.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
-        `${slide.value} engagement on my peak December cast.\n\nI broke the internet.\nBriefly.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 🔥`,
+        `My biggest moment this year hit ${slide.value} total engagement ⚡\n\nOne cast.\nMaximum chaos.\nMain character activated.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
+        `${slide.value} engagement on my peak cast this year.\n\nI broke the internet.\nBriefly.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 🔥`,
       ],
       'late-night': [
-        `${slide.value} late-night bangers in December 🌙\n\nThe best takes drop after midnight.\nProven fact.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 😈`,
-        `December nights gave us ${slide.value} viral moments.\n\nNaughty behavior?\nMaybe.\nWorth it?\nAlways.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
+        `${slide.value} late-night bangers this year 🌙\n\nThe best takes drop after midnight.\nProven fact.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 😈`,
+        `This year gave us ${slide.value} viral moments.\n\nNaughty behavior?\nMaybe.\nWorth it?\nAlways.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
       ],
       'most-active-hour': [
-        `My power hour in December: ${slide.value} ⏰\n\nThis is when I hit different.\nThe algorithm knows.${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
+        `My power hour this year: ${slide.value} ⏰\n\nThis is when I hit different.\nThe algorithm knows.${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 ✨`,
       ],
     };
 
-    const captions = funCaptions[slide.id] || [`Check out my December stats! 🎄${topTags}\n\nDecember Naughty-or-Nice Wrapped by @uniquebeing404 ✨`];
+    const captions = funCaptions[slide.id] || [`Check out my yearly stats! 🎄${topTags}\n\n${stats.year} Yearly Naughty-or-Nice Wrapped by @uniquebeing404 ✨`];
     const shareText = captions[Math.floor(Math.random() * captions.length)];
 
     setIsGeneratingShare(true);
@@ -550,6 +556,8 @@ const WrappedApp = () => {
         <WelcomeSlide
           username={stats.username}
           pfp={stats.pfp}
+          year={stats.year}
+          periodLabel={stats.periodLabel}
           followerCount={stats.followerCount}
           followingCount={stats.followingCount}
         />
@@ -637,6 +645,8 @@ const WrappedApp = () => {
       <WelcomeSlide
         username={stats.username}
         pfp={stats.pfp}
+        year={stats.year}
+        periodLabel={stats.periodLabel}
         followerCount={stats.followerCount}
         followingCount={stats.followingCount}
       />
