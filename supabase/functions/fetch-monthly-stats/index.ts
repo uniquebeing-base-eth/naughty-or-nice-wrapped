@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getYearToDateBounds } from "../_shared/year-to-date.ts";
+import { getPersistedAnnualResult } from "../_shared/annual-stats.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -57,10 +58,42 @@ serve(async (req) => {
 
     if (fetchError) console.error('Could not read the previous annual record:', fetchError.message);
 
-    // Reuse the last known profile only when Neynar cannot provide the current profile.
-    if (!user) {
-      user = existingStats?.user_data ?? { fid, username: `user${fid}`, display_name: 'Farcaster User', pfp_url: null };
+    // Keep the first annual activity snapshot and verdict stable; only refresh profile counts.
+    if (existingStats) {
+      const previousUser = (existingStats.user_data ?? {}) as Record<string, any>;
+      const refreshedUser = user ? {
+        fid: Number(user.fid || fid),
+        username: String(user.username || previousUser.username || `user${fid}`).slice(0, 100),
+        display_name: String(user.display_name || previousUser.display_name || 'Farcaster User').slice(0, 200),
+        pfp_url: user.pfp_url ? String(user.pfp_url) : previousUser.pfp_url ?? null,
+        follower_count: Number.isSafeInteger(user.follower_count) && user.follower_count >= 0
+          ? user.follower_count
+          : previousUser.follower_count ?? null,
+        following_count: Number.isSafeInteger(user.following_count) && user.following_count >= 0
+          ? user.following_count
+          : previousUser.following_count ?? null,
+      } : null;
+
+      if (refreshedUser) {
+        const { error: profileUpdateError } = await supabase
+          .from('monthly_wrapped_stats')
+          .update({ user_data: refreshedUser })
+          .eq('fid', Number(fid))
+          .eq('month_key', yearKey);
+
+        if (profileUpdateError) console.error('Could not refresh saved profile counts:', profileUpdateError.message);
+      }
+
+      const persistedResult = getPersistedAnnualResult(existingStats, refreshedUser);
+      if (persistedResult) {
+        return new Response(JSON.stringify(persistedResult), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
     }
+
+    // Reuse the last known profile only when Neynar cannot provide the current profile.
+    if (!user) user = existingStats?.user_data ?? { fid, username: `user${fid}`, display_name: 'Farcaster User', pfp_url: null };
 
     // Fetch all casts back to January 1 so the annual totals and active days are complete.
     let allCasts: any[] = [];
