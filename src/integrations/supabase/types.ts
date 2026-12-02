@@ -23,6 +23,7 @@ export type Database = {
           tx_hash: string | null
           user_address: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fid?: number | null
@@ -47,20 +48,21 @@ export type Database = {
           energy_result: Json | null
           fid: number
           id: string
-          judgment: Json
+          judgment: NonNullable<Json>
           month_key: string
-          stats: Json
+          stats: NonNullable<Json>
           updated_at: string
           user_data: Json | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           energy_result?: Json | null
           fid: number
           id?: string
-          judgment: Json
+          judgment: NonNullable<Json>
           month_key: string
-          stats: Json
+          stats: NonNullable<Json>
           updated_at?: string
           user_data?: Json | null
         }
@@ -69,9 +71,9 @@ export type Database = {
           energy_result?: Json | null
           fid?: number
           id?: string
-          judgment?: Json
+          judgment?: NonNullable<Json>
           month_key?: string
-          stats?: Json
+          stats?: NonNullable<Json>
           updated_at?: string
           user_data?: Json | null
         }
@@ -93,6 +95,7 @@ export type Database = {
           status: string
           tx_hash: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: string
           cast_hash: string
@@ -131,15 +134,16 @@ export type Database = {
           energy_result: Json | null
           fid: number
           id: string
-          stats: Json
+          stats: NonNullable<Json>
           user_data: Json | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           energy_result?: Json | null
           fid: number
           id?: string
-          stats: Json
+          stats: NonNullable<Json>
           user_data?: Json | null
         }
         Update: {
@@ -147,7 +151,7 @@ export type Database = {
           energy_result?: Json | null
           fid?: number
           id?: string
-          stats?: Json
+          stats?: NonNullable<Json>
           user_data?: Json | null
         }
         Relationships: []
