@@ -6,6 +6,7 @@ import { MonthlyStats } from '@/types/monthly';
 import { Button } from '@/components/ui/button';
 import { Download, Share2, Sparkles, Flower2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import ShareOnXButton from '@/components/ShareOnXButton';
 
 interface EnergyRevealSlideProps {
   personality: EnergyPersonality;
@@ -146,23 +147,29 @@ const EnergyRevealSlide = ({
       </div>
 
       <div className={`mt-3 flex flex-col gap-2 w-full max-w-[320px] transition-all duration-700 delay-1200 relative z-30 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <Button 
-          onClick={(e) => { e.stopPropagation(); onShare(); }} 
-          disabled={isGeneratingShare || isDownloading}
-          className="border border-violet-200/20 bg-[#624a87] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#705695] pointer-events-auto disabled:opacity-70"
-        >
-          {isGeneratingShare ? (
-            <>
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              Generating...
-            </>
-          ) : (
-            <>
-              <Share2 className="w-4 h-4" />
-              Share My Energy
-            </>
-          )}
-        </Button>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            onClick={(e) => { e.stopPropagation(); onShare(); }}
+            disabled={isGeneratingShare || isDownloading}
+            className="border border-violet-200/20 bg-[#624a87] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#705695] pointer-events-auto disabled:opacity-70"
+          >
+            {isGeneratingShare ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Generating...
+              </>
+            ) : (
+              <>
+                <Share2 className="w-4 h-4" />
+                Farcaster
+              </>
+            )}
+          </Button>
+          <ShareOnXButton
+            text={`✨ My ${stats.year} Farcaster energy: ${personality.emoji} ${personality.name} — ${personality.shareCaption}`}
+            disabled={isGeneratingShare || isDownloading}
+          />
+        </div>
 
         <Button
           onClick={(e) => { e.stopPropagation(); onDownload(); }}

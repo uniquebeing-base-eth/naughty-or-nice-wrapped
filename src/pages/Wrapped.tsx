@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { sdk } from '@farcaster/miniapp-sdk';
 import html2canvas from 'html2canvas';
 import { downloadCardImage } from '@/lib/download-card-image';
+import ShareOnXButton from '@/components/ShareOnXButton';
 
 const FARCASTER_MINIAPP_URL = 'https://farcaster.xyz/miniapps/m0Hnzx2HWtB5/naughty-or-nice-wrapped';
 
@@ -402,25 +403,31 @@ const Wrapped = () => {
           </p>
         </div>
 
-        {/* Share Button */}
-        <Button 
-          onClick={handleShare}
-          disabled={isSharing || isDownloadingCard}
-          className={`mt-6 bg-gradient-to-r ${verdictColor} hover:brightness-110 text-white px-8 py-3 rounded-full font-bold gap-2 shadow-lg transition-all duration-300 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
-          style={{ transitionDelay: '200ms' }}
-        >
-          {isSharing ? (
-            <>
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              Generating...
-            </>
-          ) : (
-            <>
-              <Share2 className="w-4 h-4" />
-              Share to Farcaster
-            </>
-          )}
-        </Button>
+        {/* Share buttons */}
+        <div className={`mt-6 grid w-full max-w-sm grid-cols-2 gap-2 transition-all duration-300 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ transitionDelay: '200ms' }}>
+          <Button
+            onClick={handleShare}
+            disabled={isSharing || isDownloadingCard}
+            className={`bg-gradient-to-r ${verdictColor} hover:brightness-110 text-white px-3 py-3 rounded-full font-bold gap-2 shadow-lg`}
+          >
+            {isSharing ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Generating...
+              </>
+            ) : (
+              <>
+                <Share2 className="w-4 h-4" />
+                Farcaster
+              </>
+            )}
+          </Button>
+          <ShareOnXButton
+            text={`${judgment.isNice ? '😇' : '😈'} I'm ${judgment.score}% ${judgment.isNice ? 'NICE' : 'NAUGHTY'}! 🏅 ${judgment.badge} Naughty or Nice Wrapped 🎄`}
+            url="https://naughty-or-nice-wrapped.vercel.app/wrapped"
+            disabled={isSharing || isDownloadingCard}
+          />
+        </div>
         <Button
           onClick={handleDownloadCard}
           disabled={isDownloadingCard || isSharing}

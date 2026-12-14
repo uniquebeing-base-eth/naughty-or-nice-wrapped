@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { MonthlyJudgment, MonthlyStats } from '@/types/monthly';
 import { Button } from '@/components/ui/button';
 import { Download, Share2, Sparkles } from 'lucide-react';
+import ShareOnXButton from '@/components/ShareOnXButton';
 
 interface MonthlyJudgmentSlideProps {
   stats: MonthlyStats;
@@ -132,23 +133,29 @@ const MonthlyJudgmentSlide = ({ stats, judgment, onShare, onDownload, isGenerati
 
       
       <div className={`mt-3 flex flex-col gap-2 transition-all duration-700 delay-1000 relative z-30 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <Button 
-          onClick={(e) => { e.stopPropagation(); onShare(); }} 
-          disabled={isGeneratingShare || isDownloading}
-          className="bg-gradient-to-r from-christmas-green to-christmas-green-dark hover:from-christmas-green-light hover:to-christmas-green text-white px-5 py-2.5 rounded-full font-bold gap-2 text-sm pointer-events-auto disabled:opacity-70"
-        >
-          {isGeneratingShare ? (
-            <>
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              Generating...
-            </>
-          ) : (
-            <>
-              <Share2 className="w-4 h-4" />
-              Share on timeline 
-            </>
-          )}
-        </Button>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            onClick={(e) => { e.stopPropagation(); onShare(); }}
+            disabled={isGeneratingShare || isDownloading}
+            className="bg-gradient-to-r from-christmas-green to-christmas-green-dark hover:from-christmas-green-light hover:to-christmas-green text-white px-3 py-2.5 rounded-full font-bold gap-2 text-sm pointer-events-auto disabled:opacity-70"
+          >
+            {isGeneratingShare ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Generating...
+              </>
+            ) : (
+              <>
+                <Share2 className="w-4 h-4" />
+                Farcaster
+              </>
+            )}
+          </Button>
+          <ShareOnXButton
+            text={`${judgment.isNice ? '😇' : '😈'} I'm ${judgment.score}% ${judgment.isNice ? 'NICE' : 'NAUGHTY'}! 🏅 ${judgment.badge} ${stats.year} Farcaster Wrapped 🎄`}
+            disabled={isGeneratingShare || isDownloading}
+          />
+        </div>
 
         <Button
           onClick={(e) => { e.stopPropagation(); onDownload(); }}

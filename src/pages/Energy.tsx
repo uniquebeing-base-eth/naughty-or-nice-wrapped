@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useFarcaster } from '@/contexts/FarcasterContext';
 import { useEnergyQuiz } from '@/hooks/useEnergyQuiz';
 import { Button } from '@/components/ui/button';
-import { Share2, ArrowLeft, ExternalLink, RefreshCw, Sparkles, Twitter, Download } from 'lucide-react';
+import { Share2, ArrowLeft, ExternalLink, RefreshCw, Sparkles, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -11,6 +11,7 @@ import html2canvas from 'html2canvas';
 import { downloadCardImage } from '@/lib/download-card-image';
 import { EnergyPersonality, ENERGY_PERSONALITIES } from '@/types/energy';
 import EnergyQuizSlide from '@/components/slides/EnergyQuizSlide';
+import ShareOnXButton from '@/components/ShareOnXButton';
 
 const FARCASTER_MINIAPP_URL = 'https://farcaster.xyz/miniapps/m0Hnzx2HWtB5/naughty-or-nice-wrapped';
 
@@ -466,7 +467,7 @@ const Energy = () => {
         
         {/* Share Buttons */}
         <div className={`w-full max-w-sm flex gap-3 transition-all duration-700 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <Button 
+          <Button
             onClick={handleShareAffirmation}
             disabled={isAffirmationSharing || isDownloadingCard}
             className="flex-1 bg-gradient-to-r from-amber-600 to-orange-600 hover:brightness-110 text-white px-6 py-3 rounded-full font-bold gap-2 shadow-lg"
@@ -483,20 +484,12 @@ const Energy = () => {
               </>
             )}
           </Button>
-          <Button 
-            onClick={async () => {
-              // Send micro transaction before sharing
-              await sendMicroTransaction();
-              const tweetText = `${dailyAffirmation.emoji} "${dailyAffirmation.text}"\n\nDaily Affirmation from Reveal Energy ✨\n\nGet yours 👇\nhttps://naughty-or-nice-wrapped.vercel.app/energy`;
-              const twitterUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
-              sdk.actions.openUrl(twitterUrl);
-            }}
-            disabled={isDownloadingCard}
-            className="bg-black hover:bg-zinc-900 text-white px-6 py-3 rounded-full font-bold gap-2 shadow-lg border border-white/20"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            Share
-          </Button>
+          <ShareOnXButton
+            text={`${dailyAffirmation.emoji} "${dailyAffirmation.text}" Daily Affirmation from Reveal Energy ✨`}
+            url="https://naughty-or-nice-wrapped.vercel.app/energy"
+            disabled={isDownloadingCard || isAffirmationSharing}
+            className="flex-1"
+          />
         </div>
         <Button
           onClick={() => handleCardDownload('affirmation-card', `${user?.username || 'farcaster-user'}-affirmation`)}
@@ -566,24 +559,31 @@ const Energy = () => {
             </div>
 
             {/* Share and Retake buttons */}
-            <div className={`flex flex-col gap-3 w-full max-w-sm transition-all duration-700 delay-200 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-              <Button 
-                onClick={handleShareEnergy}
-                disabled={isSharing || isDownloadingCard}
-                className={`bg-gradient-to-r ${savedEnergy.gradient} hover:brightness-110 text-white px-8 py-3 rounded-full font-bold gap-2 shadow-lg`}
-              >
-                {isSharing ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Share2 className="w-4 h-4" />
-                    Share My Energy
-                  </>
-                )}
-              </Button>
+            <div className={`flex w-full max-w-sm flex-col gap-3 transition-all duration-700 delay-200 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  onClick={handleShareEnergy}
+                  disabled={isSharing || isDownloadingCard}
+                  className={`bg-gradient-to-r ${savedEnergy.gradient} hover:brightness-110 text-white px-3 py-3 rounded-full font-bold gap-2 shadow-lg`}
+                >
+                  {isSharing ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-4 h-4" />
+                      Farcaster
+                    </>
+                  )}
+                </Button>
+                <ShareOnXButton
+                  text={`✨ My energy type is ${savedEnergy.emoji} ${savedEnergy.name} — ${savedEnergy.shareCaption}`}
+                  url="https://naughty-or-nice-wrapped.vercel.app/energy"
+                  disabled={isSharing || isDownloadingCard}
+                />
+              </div>
               <Button
                 onClick={() => handleCardDownload('energy-card', `${user?.username || 'farcaster-user'}-energy`)}
                 disabled={isDownloadingCard || isSharing}
