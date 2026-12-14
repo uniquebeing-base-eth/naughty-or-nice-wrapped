@@ -39,11 +39,6 @@ const MonthlyJudgmentSlide = ({ stats, judgment, onShare, isGeneratingShare = fa
     return () => clearInterval(timer);
   }, [animate, judgment.score]);
 
-  const verdictGlow = judgment.isNice
-    ? 'shadow-[0_0_120px_hsl(var(--christmas-green)/0.7)]'
-    : 'shadow-[0_0_120px_hsl(var(--christmas-red)/0.7)]';
-
-  // One-liner verdict descriptions
   const niceDescriptions = [
     "You showed up.\nYou engaged.\nGood internet behavior confirmed.",
     "Not perfect.\nBut consistent.\nWe respect the effort.",
@@ -58,103 +53,77 @@ const MonthlyJudgmentSlide = ({ stats, judgment, onShare, isGeneratingShare = fa
     "You chose violence.\nSometimes.\nThe timeline felt it.",
   ];
 
-  const description = judgment.isNice 
-    ? niceDescriptions[Math.floor(Math.random() * niceDescriptions.length)]
-    : naughtyDescriptions[Math.floor(Math.random() * naughtyDescriptions.length)];
+  const description = judgment.isNice
+    ? niceDescriptions[judgment.score % niceDescriptions.length]
+    : naughtyDescriptions[judgment.score % naughtyDescriptions.length];
 
   return (
-    <div className="flex flex-col items-center justify-start text-center px-4 py-2 h-[calc(100vh-100px)] overflow-y-auto">
-      <div 
+    <div className="flex h-[calc(100vh-100px)] flex-col items-center justify-start overflow-y-auto px-4 py-2 text-center">
+      <div
         id="judgment-card"
-        className={`relative christmas-card ${verdictGlow} border-2 border-christmas-gold/30 w-full max-w-[340px] transition-all duration-1000 p-4 ${animate ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}
+        className={`relative isolate w-full max-w-[340px] overflow-hidden rounded-[28px] border border-white/10 p-5 transition-all duration-1000 ${animate ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
+        style={{ background: 'linear-gradient(155deg, #261b20 0%, #171015 72%)' }}
       >
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-0 left-0 w-32 h-32 bg-christmas-gold/20 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-40 h-40 bg-christmas-red/20 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[80px] opacity-10">
-            {judgment.isNice ? '💙' : '😈'}
-          </div>
-        </div>
-        <div className="absolute top-2 left-2 text-sm">⭐</div>
-        <div className="absolute top-2 right-2 text-sm">⭐</div>
-        <div className="absolute bottom-2 left-2 text-sm">✨</div>
-        <div className="absolute bottom-2 right-2 text-sm">✨</div>
-
+        <div
+          className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full opacity-10"
+          style={{ backgroundColor: judgment.isNice ? '#65d49b' : '#ff766d' }}
+        />
         <div className="relative z-10">
-          <div className={`text-[9px] uppercase tracking-[0.12em] text-christmas-gold font-bold mb-2 transition-all duration-700 delay-200 ${animate ? 'opacity-100' : 'opacity-0'}`}>
-            ✨ {stats.year} Yearly Wrapped ✨
+          <div className={`mb-4 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/55 transition-opacity duration-700 delay-200 ${animate ? 'opacity-100' : 'opacity-0'}`}>
+            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+            {stats.year} · Naughty or Nice
           </div>
 
-          <div className={`flex flex-col items-center mb-2 transition-all duration-700 delay-300 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-            <div className="relative mb-1">
-              <div className="absolute inset-0 rounded-full bg-christmas-gold blur-lg opacity-50 scale-125" />
-              <img src={stats.pfp} alt={stats.username} className="w-16 h-16 rounded-full border-2 border-christmas-gold shadow-xl relative z-10" />
-              <div className="absolute -bottom-1 -right-1 text-xl z-20">{judgment.isNice ? '😇' : '😈'}</div>
+          <div className={`mb-5 flex items-center justify-center gap-3 transition-all duration-700 delay-300 ${animate ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+            <img
+              src={stats.pfp}
+              alt={stats.username}
+              className="h-12 w-12 rounded-full border-2 border-white/20 object-cover"
+            />
+            <div className="text-left">
+              <p className="text-xs text-white/50">Your year on Farcaster</p>
+              <p className="font-semibold text-white">@{stats.username}</p>
             </div>
-            <span className="font-bold text-christmas-snow text-sm">@{stats.username}</span>
           </div>
 
-          <div className={`relative w-28 h-28 mx-auto mb-3 transition-all duration-1000 delay-500 ${animate ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}>
-            <div 
-              className="absolute inset-0 rounded-full"
-              style={{
-                border: `6px solid ${judgment.isNice ? '#22c55e' : '#ef4444'}`,
-                boxShadow: judgment.isNice 
-                  ? '0 0 15px #22c55e, inset 0 0 15px rgba(34, 197, 94, 0.3)' 
-                  : '0 0 15px #ef4444, inset 0 0 15px rgba(239, 68, 68, 0.3)',
-              }}
-            />
-            <div 
-              className="absolute rounded-full"
-              style={{ top: '6px', left: '6px', right: '6px', bottom: '6px', backgroundColor: '#2a1010' }}
-            />
-            <div 
-              className="absolute flex flex-col items-center justify-center"
-              style={{ top: '6px', left: '6px', right: '6px', bottom: '6px' }}
+          <div className={`mb-4 rounded-2xl border border-white/10 bg-black/20 px-4 py-5 transition-all duration-700 delay-500 ${animate ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.24em] text-white/50">The timeline says</p>
+            <p
+              className="font-display text-[62px] font-black leading-none tracking-tight"
+              style={{ color: judgment.isNice ? '#72e0a5' : '#ff8178' }}
             >
-              <span 
-                className="font-display text-3xl font-bold leading-none"
-                style={{ color: judgment.isNice ? '#22c55e' : '#ef4444' }}
-              >
-                {scoreValue}%
-              </span>
-              <span 
-                className="text-[10px] font-bold uppercase tracking-wider mt-0.5"
-                style={{ color: '#fbbf24' }}
-              >
-                {judgment.isNice ? 'NICE' : 'NAUGHTY'}
-              </span>
-            </div>
+              {scoreValue}%
+            </p>
+            <p
+              className="mt-1 text-sm font-bold uppercase tracking-[0.22em]"
+              style={{ color: judgment.isNice ? '#72e0a5' : '#ff8178' }}
+            >
+              {judgment.isNice ? 'Nice' : 'Naughty'}
+            </p>
           </div>
 
-          <div 
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white font-bold text-xs mb-2 transition-all duration-700 delay-700 shadow-lg ${animate ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}
-            style={{
-              background: judgment.isNice 
-                ? 'linear-gradient(to right, #22c55e, #16a34a)' 
-                : 'linear-gradient(to right, #ef4444, #dc2626)',
-            }}
-          >
-            <Sparkles className="w-3 h-3" />
+          <div className={`mb-3 inline-flex items-center gap-2 rounded-full border border-amber-200/15 bg-amber-100/[0.07] px-3.5 py-2 text-xs font-semibold text-amber-100 transition-all duration-700 delay-700 ${animate ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
+            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
             {judgment.badge}
           </div>
 
-          {/* One-liner description */}
-          <p className={`text-xs text-christmas-snow/90 whitespace-pre-line leading-relaxed mb-2 transition-all duration-700 delay-800 ${animate ? 'opacity-100' : 'opacity-0'}`}>
+          <p className={`mb-4 whitespace-pre-line text-xs leading-relaxed text-white/70 transition-opacity duration-700 delay-800 ${animate ? 'opacity-100' : 'opacity-0'}`}>
             {description}
           </p>
 
-          <div className={`flex justify-center gap-6 text-[10px] transition-all duration-700 delay-900 ${animate ? 'opacity-100' : 'opacity-0'}`}>
-            <div>
-              <span className="text-christmas-green font-bold text-sm">{judgment.nicePoints.toLocaleString()}</span>
-              <br />
-              <span className="text-christmas-snow/70">nice</span>
+          <div className={`grid grid-cols-2 gap-2 transition-opacity duration-700 delay-900 ${animate ? 'opacity-100' : 'opacity-0'}`}>
+            <div className="rounded-xl border border-emerald-300/10 bg-emerald-300/[0.06] px-3 py-2.5">
+              <p className="text-lg font-bold tabular-nums text-emerald-300">{judgment.nicePoints.toLocaleString()}</p>
+              <p className="text-[10px] uppercase tracking-wide text-white/50">Nice moments</p>
             </div>
-            <div>
-              <span className="text-christmas-red font-bold text-sm">{judgment.naughtyPoints}</span>
-              <br />
-              <span className="text-christmas-snow/70">naughty</span>
+            <div className="rounded-xl border border-rose-300/10 bg-rose-300/[0.06] px-3 py-2.5">
+              <p className="text-lg font-bold tabular-nums text-rose-300">{judgment.naughtyPoints.toLocaleString()}</p>
+              <p className="text-[10px] uppercase tracking-wide text-white/50">Naughty moments</p>
             </div>
+          </div>
+
+          <div className="mt-4 border-t border-white/10 pt-3 text-[9px] font-medium uppercase tracking-[0.18em] text-white/35">
+            Made with care by @uniquebeing404
           </div>
         </div>
       </div>
@@ -164,7 +133,7 @@ const MonthlyJudgmentSlide = ({ stats, judgment, onShare, isGeneratingShare = fa
         <Button 
           onClick={(e) => { e.stopPropagation(); onShare(); }} 
           disabled={isGeneratingShare}
-          className="bg-gradient-to-r from-christmas-green to-christmas-green-dark hover:from-christmas-green-light hover:to-christmas-green text-white px-5 py-2.5 rounded-full font-bold gap-2 text-sm shadow-lg shadow-christmas-green/30 border-2 border-christmas-gold/30 pointer-events-auto disabled:opacity-70"
+          className="bg-gradient-to-r from-christmas-green to-christmas-green-dark hover:from-christmas-green-light hover:to-christmas-green text-white px-5 py-2.5 rounded-full font-bold gap-2 text-sm pointer-events-auto disabled:opacity-70"
         >
           {isGeneratingShare ? (
             <>
@@ -182,17 +151,14 @@ const MonthlyJudgmentSlide = ({ stats, judgment, onShare, isGeneratingShare = fa
         {onProceedToEnergy && (
           <Button 
             onClick={(e) => { e.stopPropagation(); onProceedToEnergy(); }} 
-            className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-5 py-2.5 rounded-full font-bold gap-2 text-sm shadow-lg shadow-purple-500/30 border-2 border-purple-400/30 pointer-events-auto"
+            className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-5 py-2.5 rounded-full font-bold gap-2 text-sm pointer-events-auto"
           >
             <Sparkles className="w-4 h-4" />
-            Reveal My Energy ✨
+            Reveal My Energy
           </Button>
         )}
       </div>
 
-      <p className={`mt-2 text-[10px] text-christmas-gold/80 font-medium transition-all duration-700 delay-1100 ${animate ? 'opacity-100' : 'opacity-0'}`}>
-        Made with ✨ by @uniquebeing404
-      </p>
     </div>
   );
 };

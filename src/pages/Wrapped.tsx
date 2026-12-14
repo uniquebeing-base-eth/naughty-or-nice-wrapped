@@ -245,6 +245,7 @@ const Wrapped = () => {
   }
 
   const verdictColor = judgment.isNice ? 'from-green-500 to-emerald-600' : 'from-red-500 to-rose-600';
+  const verdictAccent = judgment.isNice ? '#72e0a5' : '#ff8178';
   const verdictText = judgment.isNice ? 'NICE' : 'NAUGHTY';
 
   const fmt = (n?: number) => (n === undefined || n === null ? '—' : n.toLocaleString());
@@ -273,35 +274,66 @@ const Wrapped = () => {
         {/* Verdict Card */}
         <div 
           id="verdict-card"
-          className={`relative p-6 rounded-3xl bg-gradient-to-b from-white/10 to-white/[0.02] border border-white/10 w-full max-w-sm transition-all duration-700 ${animate ? 'opacity-100 scale-100' : 'opacity-0 scale-90'}`}
+          className={`relative isolate w-full max-w-sm overflow-hidden rounded-[28px] border border-white/10 p-6 transition-all duration-700 ${animate ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
+          style={{ background: 'linear-gradient(155deg, #261b20 0%, #171015 72%)' }}
         >
-          {/* Background glow */}
-          <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${verdictColor} opacity-10 blur-xl`} />
-          
+          <div
+            className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full opacity-10"
+            style={{ backgroundColor: verdictAccent }}
+          />
           <div className="relative z-10 text-center">
-            {/* Header */}
-            <div className="text-xs uppercase tracking-widest text-white/50 mb-4">
-              ✨ Naughty or Nice Wrapped ✨
+            <div className="mb-5 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/55">
+              <span className="text-amber-300">✦</span>
+              Your Farcaster year
+              <span className="text-amber-300">✦</span>
             </div>
 
-            {/* User info */}
             {user?.pfpUrl && (
-              <div className="relative inline-block mb-4">
-                <div className={`absolute inset-0 rounded-full bg-gradient-to-r ${verdictColor} blur-lg opacity-60 scale-125`} />
-                <img src={user.pfpUrl} alt={user.username} className="w-20 h-20 rounded-full border-3 border-white/30 shadow-xl relative z-10" />
+              <div className="mb-3 flex justify-center">
+                <img
+                  src={user.pfpUrl}
+                  alt={user.username}
+                  className="h-16 w-16 rounded-full border-2 border-white/20 object-cover"
+                />
               </div>
             )}
-            <p className="text-white font-bold mb-6">@{user?.username}</p>
+            <p className="mb-5 text-sm font-semibold text-white/85">@{user?.username}</p>
 
-            {/* Verdict */}
-            <div className="text-6xl mb-4">{judgment.isNice ? '😇' : '😈'}</div>
-            <h2 className={`font-display text-5xl font-black bg-gradient-to-r ${verdictColor} bg-clip-text text-transparent mb-2`}>
-              {judgment.score}% {verdictText}
-            </h2>
-            <p className="text-white/80 text-lg font-medium mb-6">{judgment.badge}</p>
+            <div className="mb-4 rounded-2xl border border-white/10 bg-black/20 px-4 py-5">
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.24em] text-white/50">The timeline says</p>
+              <p className="font-display text-[62px] font-black leading-none tracking-tight" style={{ color: verdictAccent }}>
+                {judgment.score}%
+              </p>
+              <p className="mt-1 text-sm font-bold uppercase tracking-[0.22em]" style={{ color: verdictAccent }}>
+                {verdictText}
+              </p>
+            </div>
 
-            {/* Attribution */}
-            <p className="text-white/30 text-xs">Made with 🌸 by @uniquebeing404</p>
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200/15 bg-amber-100/[0.07] px-4 py-2 text-sm font-semibold text-amber-100">
+              <span className="text-amber-300">✦</span>
+              {judgment.badge}
+            </div>
+
+            {(judgment.nicePoints !== undefined || judgment.naughtyPoints !== undefined) && (
+              <div className="mb-4 grid grid-cols-2 gap-2">
+                <div className="rounded-xl border border-emerald-300/10 bg-emerald-300/[0.06] px-3 py-2.5">
+                  <p className="text-lg font-bold tabular-nums text-emerald-300">
+                    {(judgment.nicePoints ?? 0).toLocaleString()}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-wide text-white/50">Nice moments</p>
+                </div>
+                <div className="rounded-xl border border-rose-300/10 bg-rose-300/[0.06] px-3 py-2.5">
+                  <p className="text-lg font-bold tabular-nums text-rose-300">
+                    {(judgment.naughtyPoints ?? 0).toLocaleString()}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-wide text-white/50">Naughty moments</p>
+                </div>
+              </div>
+            )}
+
+            <div className="border-t border-white/10 pt-3 text-[9px] font-medium uppercase tracking-[0.18em] text-white/35">
+              Made with care by @uniquebeing404
+            </div>
           </div>
         </div>
 
