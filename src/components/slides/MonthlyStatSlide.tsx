@@ -2,17 +2,19 @@ import { useEffect, useState } from 'react';
 import { MonthlySlideContent, MonthlyStats } from '@/types/monthly';
 import ChristmasCharacterIcon from '../ChristmasCharacterIcon';
 import { Button } from '@/components/ui/button';
-import { Share2 } from 'lucide-react';
+import { Download, Share2 } from 'lucide-react';
 
 interface MonthlyStatSlideProps {
   slide: MonthlySlideContent;
   stats: MonthlyStats;
   onShare: () => void;
+  onDownload: () => void;
   isGeneratingShare?: boolean;
+  isDownloading?: boolean;
 }
 
 
-const MonthlyStatSlide = ({ slide, stats, onShare, isGeneratingShare = false }: MonthlyStatSlideProps) => {
+const MonthlyStatSlide = ({ slide, stats, onShare, onDownload, isGeneratingShare = false, isDownloading = false }: MonthlyStatSlideProps) => {
   const [animate, setAnimate] = useState(false);
   const [countValue, setCountValue] = useState(0);
 
@@ -131,14 +133,14 @@ const MonthlyStatSlide = ({ slide, stats, onShare, isGeneratingShare = false }: 
       </div>
 
       {/* Share button for all stat slides */}
-      <div className={`mt-4 transition-all duration-700 delay-700 relative z-50 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+      <div className={`mt-4 flex w-full max-w-sm flex-col gap-2 transition-all duration-700 delay-700 relative z-50 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
         <Button 
           onClick={(e) => { 
             e.stopPropagation(); 
             e.preventDefault();
             onShare(); 
           }} 
-          disabled={isGeneratingShare}
+          disabled={isGeneratingShare || isDownloading}
           className="border border-emerald-200/20 bg-[#315f4c] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#3b765a] pointer-events-auto disabled:opacity-70 cursor-pointer touch-manipulation"
         >
           {isGeneratingShare ? (
@@ -150,6 +152,28 @@ const MonthlyStatSlide = ({ slide, stats, onShare, isGeneratingShare = false }: 
             <>
               <Share2 className="w-4 h-4" />
               Share on Farcaster
+            </>
+          )}
+        </Button>
+        <Button
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            onDownload();
+          }}
+          disabled={isDownloading || isGeneratingShare}
+          variant="outline"
+          className="border-white/10 bg-white/[0.04] text-white/80 hover:bg-white/[0.08] hover:text-white pointer-events-auto disabled:opacity-70 cursor-pointer touch-manipulation"
+        >
+          {isDownloading ? (
+            <>
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              Preparing download...
+            </>
+          ) : (
+            <>
+              <Download className="h-4 w-4" />
+              Download card
             </>
           )}
         </Button>

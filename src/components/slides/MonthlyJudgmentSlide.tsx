@@ -2,17 +2,19 @@
 import { useEffect, useState } from 'react';
 import { MonthlyJudgment, MonthlyStats } from '@/types/monthly';
 import { Button } from '@/components/ui/button';
-import { Share2, Sparkles } from 'lucide-react';
+import { Download, Share2, Sparkles } from 'lucide-react';
 
 interface MonthlyJudgmentSlideProps {
   stats: MonthlyStats;
   judgment: MonthlyJudgment;
   onShare: () => void;
+  onDownload: () => void;
   isGeneratingShare?: boolean;
+  isDownloading?: boolean;
   onProceedToEnergy?: () => void;
 }
 
-const MonthlyJudgmentSlide = ({ stats, judgment, onShare, isGeneratingShare = false, onProceedToEnergy }: MonthlyJudgmentSlideProps) => {
+const MonthlyJudgmentSlide = ({ stats, judgment, onShare, onDownload, isGeneratingShare = false, isDownloading = false, onProceedToEnergy }: MonthlyJudgmentSlideProps) => {
   const [animate, setAnimate] = useState(false);
   const [scoreValue, setScoreValue] = useState(0);
 
@@ -132,7 +134,7 @@ const MonthlyJudgmentSlide = ({ stats, judgment, onShare, isGeneratingShare = fa
       <div className={`mt-3 flex flex-col gap-2 transition-all duration-700 delay-1000 relative z-30 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <Button 
           onClick={(e) => { e.stopPropagation(); onShare(); }} 
-          disabled={isGeneratingShare}
+          disabled={isGeneratingShare || isDownloading}
           className="bg-gradient-to-r from-christmas-green to-christmas-green-dark hover:from-christmas-green-light hover:to-christmas-green text-white px-5 py-2.5 rounded-full font-bold gap-2 text-sm pointer-events-auto disabled:opacity-70"
         >
           {isGeneratingShare ? (
@@ -147,11 +149,31 @@ const MonthlyJudgmentSlide = ({ stats, judgment, onShare, isGeneratingShare = fa
             </>
           )}
         </Button>
+
+        <Button
+          onClick={(e) => { e.stopPropagation(); onDownload(); }}
+          disabled={isDownloading || isGeneratingShare}
+          variant="outline"
+          className="border-white/10 bg-white/[0.04] text-white/80 hover:bg-white/[0.08] hover:text-white px-5 py-2.5 rounded-full font-semibold gap-2 text-sm pointer-events-auto disabled:opacity-70"
+        >
+          {isDownloading ? (
+            <>
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              Preparing download...
+            </>
+          ) : (
+            <>
+              <Download className="h-4 w-4" />
+              Download card
+            </>
+          )}
+        </Button>
         
         {onProceedToEnergy && (
           <Button 
             onClick={(e) => { e.stopPropagation(); onProceedToEnergy(); }} 
-            className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-5 py-2.5 rounded-full font-bold gap-2 text-sm pointer-events-auto"
+            disabled={isDownloading || isGeneratingShare}
+            className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-5 py-2.5 rounded-full font-bold gap-2 text-sm pointer-events-auto disabled:opacity-70"
           >
             <Sparkles className="w-4 h-4" />
             Reveal My Energy

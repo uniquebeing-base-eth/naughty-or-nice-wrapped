@@ -21,6 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { sdk } from '@farcaster/miniapp-sdk';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { downloadCardImage } from '@/lib/download-card-image';
 import html2canvas from 'html2canvas';
 import { ExternalLink } from 'lucide-react';
 import { getFarcasterAccountCounts } from '@/lib/farcaster-account-stats';
@@ -195,6 +196,20 @@ const WrappedApp = () => {
   }, [handleNext, handlePrev, isLastSlide, isFirstSlide, isEnergyQuizSlide, isJudgmentSlide, isEnergyIntroSlide, isEnergyRevealSlide]);
 
   const [isGeneratingShare, setIsGeneratingShare] = useState(false);
+  const [isDownloadingCard, setIsDownloadingCard] = useState(false);
+
+  const handleCardDownload = async (cardId: string, filename: string) => {
+    setIsDownloadingCard(true);
+    try {
+      await downloadCardImage(cardId, filename);
+      toast({ title: "Download started", description: `${filename}.png should appear in your downloads` });
+    } catch (err) {
+      console.error('Card download error:', err);
+      toast({ title: "Download failed", description: "Please try again.", variant: "destructive" });
+    } finally {
+      setIsDownloadingCard(false);
+    }
+  };
 
   // Contract address on Base network
   const CONTRACT_ADDRESS = '0x301dA08F829F9da52eBe7fF1F6d1f0c3E2017d38';
@@ -572,7 +587,12 @@ const WrappedApp = () => {
           slide={slides[currentSlide - 1]} 
           stats={stats}
           onShare={() => handleStatShare(slides[currentSlide - 1])}
+          onDownload={() => handleCardDownload(
+            `stat-card-${slides[currentSlide - 1].id}`,
+            `${stats.username}-${slides[currentSlide - 1].id}-${stats.year}`,
+          )}
           isGeneratingShare={isGeneratingShare}
+          isDownloading={isDownloadingCard}
         />
       );
     }
@@ -584,7 +604,9 @@ const WrappedApp = () => {
           stats={stats} 
           judgment={judgment} 
           onShare={handleShare} 
+          onDownload={() => handleCardDownload('judgment-card', `${stats.username}-verdict-${stats.year}`)}
           isGeneratingShare={isGeneratingShare}
+          isDownloading={isDownloadingCard}
           onProceedToEnergy={handleProceedToEnergy}
         />
       );
@@ -636,7 +658,9 @@ const WrappedApp = () => {
           personality={energyResultToShow}
           stats={stats}
           onShare={handleEnergyShare}
+          onDownload={() => handleCardDownload('energy-card', `${stats.username}-energy-${stats.year}`)}
           isGeneratingShare={isGeneratingShare}
+          isDownloading={isDownloadingCard}
         />
       );
     }

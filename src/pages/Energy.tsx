@@ -2,12 +2,13 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useFarcaster } from '@/contexts/FarcasterContext';
 import { useEnergyQuiz } from '@/hooks/useEnergyQuiz';
 import { Button } from '@/components/ui/button';
-import { Share2, ArrowLeft, ExternalLink, RefreshCw, Sparkles, Twitter } from 'lucide-react';
+import { Share2, ArrowLeft, ExternalLink, RefreshCw, Sparkles, Twitter, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { sdk } from '@farcaster/miniapp-sdk';
 import html2canvas from 'html2canvas';
+import { downloadCardImage } from '@/lib/download-card-image';
 import { EnergyPersonality, ENERGY_PERSONALITIES } from '@/types/energy';
 import EnergyQuizSlide from '@/components/slides/EnergyQuizSlide';
 
@@ -78,6 +79,8 @@ const Energy = () => {
   const [savedEnergy, setSavedEnergy] = useState<EnergyPersonality | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSharing, setIsSharing] = useState(false);
+  const [downloadingCardId, setDownloadingCardId] = useState<string | null>(null);
+  const isDownloadingCard = downloadingCardId !== null;
   const [showQuiz, setShowQuiz] = useState(false);
   const [animate, setAnimate] = useState(false);
   const [quizSlide, setQuizSlide] = useState(0);
@@ -351,6 +354,19 @@ const Energy = () => {
     }
   };
 
+  const handleCardDownload = async (cardId: string, filename: string) => {
+    setDownloadingCardId(cardId);
+    try {
+      await downloadCardImage(cardId, filename);
+      toast({ title: "Download started", description: `${filename}.png should appear in your downloads` });
+    } catch (err) {
+      console.error('Card download error:', err);
+      toast({ title: "Download failed", description: "Please try again.", variant: "destructive" });
+    } finally {
+      setDownloadingCardId(null);
+    }
+  };
+
   if (isSDKLoaded && !isInMiniApp) {
     return (
       <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#1a0a15] via-[#0f0a15] to-[#0a0510]">
@@ -452,7 +468,7 @@ const Energy = () => {
         <div className={`w-full max-w-sm flex gap-3 transition-all duration-700 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <Button 
             onClick={handleShareAffirmation}
-            disabled={isAffirmationSharing}
+            disabled={isAffirmationSharing || isDownloadingCard}
             className="flex-1 bg-gradient-to-r from-amber-600 to-orange-600 hover:brightness-110 text-white px-6 py-3 rounded-full font-bold gap-2 shadow-lg"
           >
             {isAffirmationSharing ? (
@@ -475,12 +491,31 @@ const Energy = () => {
               const twitterUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
               sdk.actions.openUrl(twitterUrl);
             }}
+            disabled={isDownloadingCard}
             className="bg-black hover:bg-zinc-900 text-white px-6 py-3 rounded-full font-bold gap-2 shadow-lg border border-white/20"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
             Share
           </Button>
         </div>
+        <Button
+          onClick={() => handleCardDownload('affirmation-card', `${user?.username || 'farcaster-user'}-affirmation`)}
+          disabled={isDownloadingCard || isAffirmationSharing}
+          variant="outline"
+          className="w-full max-w-sm border-white/10 bg-white/[0.04] text-white/80 hover:bg-white/[0.08] hover:text-white"
+        >
+          {downloadingCardId === 'affirmation-card' ? (
+            <>
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              Preparing download...
+            </>
+          ) : (
+            <>
+              <Download className="h-4 w-4" />
+              Download affirmation
+            </>
+          )}
+        </Button>
 
         <div className="w-full max-w-sm h-px bg-white/10 my-2" />
 
@@ -534,7 +569,7 @@ const Energy = () => {
             <div className={`flex flex-col gap-3 w-full max-w-sm transition-all duration-700 delay-200 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
               <Button 
                 onClick={handleShareEnergy}
-                disabled={isSharing}
+                disabled={isSharing || isDownloadingCard}
                 className={`bg-gradient-to-r ${savedEnergy.gradient} hover:brightness-110 text-white px-8 py-3 rounded-full font-bold gap-2 shadow-lg`}
               >
                 {isSharing ? (
@@ -546,6 +581,24 @@ const Energy = () => {
                   <>
                     <Share2 className="w-4 h-4" />
                     Share My Energy
+                  </>
+                )}
+              </Button>
+              <Button
+                onClick={() => handleCardDownload('energy-card', `${user?.username || 'farcaster-user'}-energy`)}
+                disabled={isDownloadingCard || isSharing}
+                variant="outline"
+                className="border-white/10 bg-white/[0.04] text-white/80 hover:bg-white/[0.08] hover:text-white rounded-full gap-2"
+              >
+                {downloadingCardId === 'energy-card' ? (
+                  <>
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                    Preparing download...
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-4 w-4" />
+                    Download energy card
                   </>
                 )}
               </Button>

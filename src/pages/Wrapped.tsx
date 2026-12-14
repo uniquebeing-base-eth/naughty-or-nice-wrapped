@@ -2,12 +2,13 @@
 import { useState, useEffect } from 'react';
 import { useFarcaster } from '@/contexts/FarcasterContext';
 import { Button } from '@/components/ui/button';
-import { Share2, ArrowLeft, ExternalLink, Calendar } from 'lucide-react';
+import { Share2, ArrowLeft, ExternalLink, Calendar, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { sdk } from '@farcaster/miniapp-sdk';
 import html2canvas from 'html2canvas';
+import { downloadCardImage } from '@/lib/download-card-image';
 
 const FARCASTER_MINIAPP_URL = 'https://farcaster.xyz/miniapps/m0Hnzx2HWtB5/naughty-or-nice-wrapped';
 
@@ -44,6 +45,7 @@ const Wrapped = () => {
   const [recap, setRecap] = useState<SavedStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSharing, setIsSharing] = useState(false);
+  const [isDownloadingCard, setIsDownloadingCard] = useState(false);
   const [animate, setAnimate] = useState(false);
   const [topEngagedUsers, setTopEngagedUsers] = useState<{ username: string }[]>([]);
 
@@ -183,6 +185,20 @@ const Wrapped = () => {
       toast({ title: "Failed to generate", description: "Please try again", variant: "destructive" });
     } finally {
       setIsSharing(false);
+    }
+  };
+
+  const handleDownloadCard = async () => {
+    setIsDownloadingCard(true);
+    try {
+      const filename = `${user?.username || 'wrapped'}-verdict`;
+      await downloadCardImage('verdict-card', filename);
+      toast({ title: "Download started", description: `${filename}.png should appear in your downloads` });
+    } catch (err) {
+      console.error('Card download error:', err);
+      toast({ title: "Download failed", description: "Please try again.", variant: "destructive" });
+    } finally {
+      setIsDownloadingCard(false);
     }
   };
 
@@ -389,7 +405,7 @@ const Wrapped = () => {
         {/* Share Button */}
         <Button 
           onClick={handleShare}
-          disabled={isSharing}
+          disabled={isSharing || isDownloadingCard}
           className={`mt-6 bg-gradient-to-r ${verdictColor} hover:brightness-110 text-white px-8 py-3 rounded-full font-bold gap-2 shadow-lg transition-all duration-300 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
           style={{ transitionDelay: '200ms' }}
         >
@@ -402,6 +418,25 @@ const Wrapped = () => {
             <>
               <Share2 className="w-4 h-4" />
               Share to Farcaster
+            </>
+          )}
+        </Button>
+        <Button
+          onClick={handleDownloadCard}
+          disabled={isDownloadingCard || isSharing}
+          variant="outline"
+          className={`mt-3 border-white/10 bg-white/[0.04] text-white/80 hover:bg-white/[0.08] hover:text-white px-8 py-3 rounded-full font-semibold gap-2 transition-all duration-300 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+          style={{ transitionDelay: '250ms' }}
+        >
+          {isDownloadingCard ? (
+            <>
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              Preparing download...
+            </>
+          ) : (
+            <>
+              <Download className="h-4 w-4" />
+              Download card
             </>
           )}
         </Button>
