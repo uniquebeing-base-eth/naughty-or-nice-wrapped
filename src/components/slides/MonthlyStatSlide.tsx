@@ -47,96 +47,80 @@ const MonthlyStatSlide = ({ slide, stats, onShare, isGeneratingShare = false }: 
     return () => clearInterval(timer);
   }, [animate, numericValue, isNumeric]);
 
-  // Use solid colors for html2canvas capture (gradients don't capture well)
   const colorClasses = {
     red: {
-      solid: '#ef4444',
-      glow: 'shadow-[0_0_100px_hsl(var(--christmas-red)/0.6)]',
-      text: 'text-christmas-red-light',
-      border: 'border-christmas-red/40',
-      bg: 'bg-christmas-red/20',
+      solid: '#ff8178',
+      text: 'text-rose-200',
+      border: 'border-rose-200/20',
+      bg: 'bg-rose-200/[0.08]',
     },
     green: {
-      solid: '#22c55e',
-      glow: 'shadow-[0_0_100px_hsl(var(--christmas-green)/0.6)]',
-      text: 'text-christmas-green-light',
-      border: 'border-christmas-green/40',
-      bg: 'bg-christmas-green/20',
+      solid: '#72e0a5',
+      text: 'text-emerald-200',
+      border: 'border-emerald-200/20',
+      bg: 'bg-emerald-200/[0.08]',
     },
     gold: {
-      solid: '#fbbf24',
-      glow: 'shadow-[0_0_100px_hsl(var(--christmas-gold)/0.6)]',
-      text: 'text-christmas-gold-light',
-      border: 'border-christmas-gold/40',
-      bg: 'bg-christmas-gold/20',
+      solid: '#e7c876',
+      text: 'text-amber-100',
+      border: 'border-amber-100/20',
+      bg: 'bg-amber-100/[0.08]',
     },
     purple: {
-      solid: '#a855f7',
-      glow: 'shadow-[0_0_100px_rgba(168,85,247,0.6)]',
-      text: 'text-purple-400',
-      border: 'border-purple-500/40',
-      bg: 'bg-purple-500/20',
+      solid: '#c4a7ff',
+      text: 'text-violet-200',
+      border: 'border-violet-200/20',
+      bg: 'bg-violet-200/[0.08]',
     },
   };
 
   const colors = colorClasses[slide.color];
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[75vh] text-center px-6">
+    <div className="flex min-h-[75vh] flex-col items-center justify-center px-4 py-6 text-center">
       <div 
         id={`stat-card-${slide.id}`}
-        className={`relative christmas-card ${colors.glow} border-2 ${colors.border} max-w-sm w-full transition-all duration-700 ${
+        className={`relative isolate w-full max-w-sm overflow-hidden rounded-[28px] border ${colors.border} p-6 transition-all duration-700 ${
           animate ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
         }`}
+        style={{ background: 'linear-gradient(155deg, #261b20 0%, #171015 72%)' }}
       >
-        {/* Decorative corners */}
-        <div className="absolute -top-3 -left-3 text-2xl">✨</div>
-        <div className="absolute -top-3 -right-3 text-2xl">✨</div>
-        <div className="absolute -bottom-3 -left-3 text-2xl">⚡</div>
-        <div className="absolute -bottom-3 -right-3 text-2xl">⚡</div>
-        
+        <div className={`pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full ${colors.bg}`} />
         <div className="relative z-10">
-          {/* Month tag */}
-          <div className="text-[9px] uppercase tracking-[0.12em] text-christmas-gold/80 font-bold mb-2">
-            ✨ {stats.periodLabel} ✨
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.17em] text-white/55">
+            <span className={colors.text}>✦</span>
+            {stats.periodLabel}
           </div>
 
-          {/* Emoji */}
           <div 
-            className={`mb-6 transition-all duration-700 delay-200 ${
+            className={`mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full border ${colors.border} ${colors.bg} transition-all duration-700 delay-200 ${
               animate ? 'opacity-100 scale-100 animate-bounce-in' : 'opacity-0 scale-50'
             }`}
           >
-            <ChristmasCharacterIcon emoji={slide.emoji} />
+            <ChristmasCharacterIcon emoji={slide.emoji} className="scale-[0.72]" />
           </div>
 
-          {/* Title */}
           <h2 
-            className={`font-display text-lg font-medium text-christmas-gold mb-4 uppercase tracking-widest transition-all duration-500 delay-300 ${
+            className={`mb-3 font-display text-xl font-semibold ${colors.text} transition-all duration-500 delay-300 ${
               animate ? 'opacity-100' : 'opacity-0'
             }`}
           >
             {slide.title}
           </h2>
 
-          {/* Big number or text - using solid color for proper capture */}
           <div 
-            className={`font-display text-6xl md:text-7xl font-bold mb-6 transition-all duration-700 delay-400 ${
+            className={`mb-4 font-display text-6xl font-bold leading-none tabular-nums transition-all duration-700 delay-400 ${colors.text} ${
               animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
             }`}
-            style={{ color: colors.solid }}
           >
             {isNumeric ? countValue.toLocaleString() : slide.value}
           </div>
 
-          {/* Decorative line */}
-          <div className={`h-1.5 w-24 mx-auto rounded-full ${colors.bg} mb-6`}>
-            <div className="h-full rounded-full animate-shimmer" style={{ backgroundColor: colors.solid }} />
+          <div className="mx-auto mb-5 h-px w-14" style={{ backgroundColor: `${colors.solid}80` }}>
           </div>
 
-          {/* Description */}
           <p 
-            className={`text-lg text-christmas-snow leading-relaxed whitespace-pre-line font-medium transition-all duration-700 delay-500 ${
+            className={`rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3 text-sm leading-relaxed text-white/75 whitespace-pre-line transition-all duration-700 delay-500 ${
               animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
             }`}
           >
@@ -155,7 +139,7 @@ const MonthlyStatSlide = ({ slide, stats, onShare, isGeneratingShare = false }: 
             onShare(); 
           }} 
           disabled={isGeneratingShare}
-          className="bg-gradient-to-r from-christmas-green to-christmas-green-dark hover:from-christmas-green-light hover:to-christmas-green text-white px-5 py-2.5 rounded-full font-bold gap-2 text-sm shadow-lg shadow-christmas-green/30 border-2 border-christmas-gold/30 pointer-events-auto disabled:opacity-70 cursor-pointer touch-manipulation"
+          className="border border-emerald-200/20 bg-[#315f4c] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#3b765a] pointer-events-auto disabled:opacity-70 cursor-pointer touch-manipulation"
         >
           {isGeneratingShare ? (
             <>

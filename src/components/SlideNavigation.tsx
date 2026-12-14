@@ -15,7 +15,7 @@ const SlideNavigation = ({ onPrev, onNext, showPrev, showNext }: SlideNavigation
       {showPrev ? (
         <button
           onClick={(e) => { e.stopPropagation(); onPrev(); }}
-          className="w-12 h-12 rounded-full bg-christmas-snow/10 backdrop-blur-sm border border-christmas-gold/30 flex items-center justify-center text-christmas-snow/80 hover:bg-christmas-snow/20 hover:text-christmas-snow transition-all pointer-events-auto touch-manipulation active:scale-95"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#21171c]/90 text-white/75 transition-colors hover:bg-[#302229] hover:text-white pointer-events-auto touch-manipulation active:scale-95"
           aria-label="Previous slide"
         >
           <ChevronLeft className="w-6 h-6" />
@@ -27,7 +27,7 @@ const SlideNavigation = ({ onPrev, onNext, showPrev, showNext }: SlideNavigation
       {showNext ? (
         <button
           onClick={(e) => { e.stopPropagation(); onNext(); }}
-          className="w-12 h-12 rounded-full bg-christmas-snow/10 backdrop-blur-sm border border-christmas-gold/30 flex items-center justify-center text-christmas-snow/80 hover:bg-christmas-snow/20 hover:text-christmas-snow transition-all pointer-events-auto touch-manipulation active:scale-95"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#21171c]/90 text-white/75 transition-colors hover:bg-[#302229] hover:text-white pointer-events-auto touch-manipulation active:scale-95"
           aria-label="Next slide"
         >
           <ChevronRight className="w-6 h-6" />

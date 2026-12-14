@@ -54,8 +54,8 @@ const MonthlyJudgmentSlide = ({ stats, judgment, onShare, isGeneratingShare = fa
   ];
 
   const description = judgment.isNice
-    ? niceDescriptions[judgment.score % niceDescriptions.length]
-    : naughtyDescriptions[judgment.score % naughtyDescriptions.length];
+    ? niceDescriptions[Math.floor(Math.random() * niceDescriptions.length)]
+    : naughtyDescriptions[Math.floor(Math.random() * naughtyDescriptions.length)];
 
   return (
     <div className="flex h-[calc(100vh-100px)] flex-col items-center justify-start overflow-y-auto px-4 py-2 text-center">

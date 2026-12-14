@@ -13,14 +13,14 @@ const SlideProgress = ({ currentSlide, totalSlides }: SlideProgressProps) => {
           {Array.from({ length: totalSlides }, (_, i) => (
             <div
               key={i}
-              className="h-1.5 flex-1 rounded-full bg-muted/50 overflow-hidden"
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"
             >
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
                   i < currentSlide
-                    ? 'w-full bg-christmas-gold'
+                    ? 'w-full bg-emerald-200/75'
                     : i === currentSlide
-                    ? 'w-full bg-gradient-to-r from-christmas-red to-christmas-gold animate-pulse'
+                    ? 'w-full bg-amber-100'
                     : 'w-0'
                 }`}
               />

@@ -17,79 +17,57 @@ const EnergyIntroSlide = ({ onStart }: EnergyIntroSlideProps) => {
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[75vh] text-center px-6">
-      {/* Floating magical elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 text-4xl animate-float" style={{ animationDelay: '0s' }}>🔮</div>
-        <div className="absolute top-32 right-12 text-3xl animate-float" style={{ animationDelay: '0.5s' }}>✨</div>
-        <div className="absolute bottom-40 left-16 text-3xl animate-float" style={{ animationDelay: '1s' }}>⭐</div>
-        <div className="absolute bottom-32 right-10 text-4xl animate-float" style={{ animationDelay: '1.5s' }}>💫</div>
-        <div className="absolute top-1/2 left-8 text-2xl animate-float" style={{ animationDelay: '2s' }}>🌙</div>
-        <div className="absolute top-1/2 right-8 text-2xl animate-float" style={{ animationDelay: '2.5s' }}>🦋</div>
-      </div>
-
-     // mainly for discovery and good ui experience 
-      
-      {/* Main card */}
+    <div className="flex min-h-[75vh] flex-col items-center justify-center px-4 py-6 text-center">
       <div 
-        className={`relative christmas-card shadow-[0_0_100px_hsl(280_70%_50%/0.5)] border-2 border-purple-500/30 max-w-sm w-full transition-all duration-1000 ${
+        className={`relative isolate w-full max-w-sm overflow-hidden rounded-[28px] border border-violet-200/15 p-6 sm:p-7 transition-all duration-1000 ${
           animate ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
         }`}
+        style={{ background: 'linear-gradient(155deg, #261b20 0%, #171015 72%)' }}
       >
-        {/* Background glow */}
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 via-pink-600/10 to-violet-600/20 rounded-3xl" />
-        
-        {/* Corner decorations */}
-        <div className="absolute -top-4 -left-4 text-3xl">🔮</div>
-        <div className="absolute -top-4 -right-4 text-3xl">✨</div>
-        <div className="absolute -bottom-4 -left-4 text-3xl">💫</div>
-        <div className="absolute -bottom-4 -right-4 text-3xl">⭐</div>
-
+        <div className="pointer-events-none absolute -right-14 -top-16 h-44 w-44 rounded-full bg-violet-300/[0.07]" />
         <div className="relative z-10">
-          {/* Icon */}
-          <div className={`text-7xl mb-6 transition-all duration-700 delay-200 ${animate ? 'opacity-100 scale-100 animate-bounce-in' : 'opacity-0 scale-50'}`}>
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.17em] text-white/55">
+            <Sparkles className="h-3.5 w-3.5 text-violet-200" />
+            A little extra
+          </div>
+
+          <div className={`mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-violet-200/20 bg-violet-200/[0.08] text-5xl transition-all duration-700 delay-200 ${animate ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}>
             🔮
           </div>
 
-          {/* Title */}
-          <h1 className={`font-display text-3xl font-bold mb-4 bg-gradient-to-r from-purple-400 via-pink-400 to-violet-400 bg-clip-text text-transparent transition-all duration-700 delay-300 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+          <h1 className={`mb-3 font-display text-2xl font-bold text-white transition-all duration-700 delay-300 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}>
             Energy Personality Test
           </h1>
-
-          {/* Description */}
-          <p className={`text-christmas-snow/90 text-base mb-6 leading-relaxed transition-all duration-700 delay-400 ${animate ? 'opacity-100' : 'opacity-0'}`}>
-            Discover your unique energy signature. Answer 5 magical questions to reveal your <span className="text-purple-300 font-semibold">energy glow</span> and what the universe has in store for you.
+          <p className={`mb-6 text-sm leading-relaxed text-white/65 transition-all duration-700 delay-400 ${animate ? 'opacity-100' : 'opacity-0'}`}>
+            Discover your unique energy signature. Answer 5 magical questions to reveal your <span className="font-semibold text-violet-200">energy glow</span> and what the universe has in store for you.
           </p>
 
-          {/* What you'll discover */}
-          <div className={`text-left space-y-2 mb-8 transition-all duration-700 delay-500 ${animate ? 'opacity-100' : 'opacity-0'}`}>
-            <div className="flex items-center gap-3 text-sm text-christmas-snow/80">
-              <Sparkles className="w-4 h-4 text-purple-400" />
+          <div className={`mb-6 space-y-2 text-left transition-all duration-700 delay-500 ${animate ? 'opacity-100' : 'opacity-0'}`}>
+            <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2.5 text-sm text-white/75">
+              <Sparkles className="h-4 w-4 shrink-0 text-violet-200" />
               <span>Your unique energy type</span>
             </div>
-            <div className="flex items-center gap-3 text-sm text-christmas-snow/80">
-              <Sparkles className="w-4 h-4 text-pink-400" />
+            <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2.5 text-sm text-white/75">
+              <Sparkles className="h-4 w-4 shrink-0 text-rose-200" />
               <span>Personalized predictions</span>
             </div>
-            <div className="flex items-center gap-3 text-sm text-christmas-snow/80">
-              <Sparkles className="w-4 h-4 text-violet-400" />
+            <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2.5 text-sm text-white/75">
+              <Sparkles className="h-4 w-4 shrink-0 text-amber-100" />
               <span>Your power affirmation</span>
             </div>
           </div>
 
-          {/* Start button */}
           <Button 
             onClick={(e) => { e.stopPropagation(); onStart(); }}
-            className={`bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-8 py-4 rounded-full font-bold gap-2 text-lg shadow-lg shadow-purple-500/30 border-2 border-purple-400/30 pointer-events-auto transition-all duration-700 delay-600 ${animate ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}
+            className={`border border-violet-200/20 bg-[#624a87] px-7 py-3.5 text-base font-semibold text-white hover:bg-[#705695] pointer-events-auto transition-all duration-700 delay-600 ${animate ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
           >
-            <Wand2 className="w-5 h-5" />
+            <Wand2 className="mr-2 h-5 w-5" />
             Reveal My Energy
           </Button>
         </div>
       </div>
 
-      {/* Footer */}
-      <p className={`mt-8 text-sm text-purple-300/70 transition-all duration-700 delay-700 ${animate ? 'opacity-100' : 'opacity-0'}`}>
+      <p className={`mt-5 text-xs text-white/45 transition-all duration-700 delay-700 ${animate ? 'opacity-100' : 'opacity-0'}`}>
         Takes less than 30 seconds ✨
       </p>
     </div>

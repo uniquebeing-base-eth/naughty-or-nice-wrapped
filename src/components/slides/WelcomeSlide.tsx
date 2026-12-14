@@ -29,89 +29,58 @@ const WelcomeSlide = ({ username, pfp, year, periodLabel, followerCount, followi
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[75vh] text-center px-6">
-      {/* Profile picture with glow */}
-      <div 
-        className={`relative mb-8 transition-all duration-700 ${
-          animate ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
+    <div className="flex min-h-[75vh] flex-col items-center justify-center px-4 py-6 text-center">
+      <div
+        className={`relative isolate w-full max-w-md overflow-hidden rounded-[30px] border border-white/10 p-6 sm:p-8 transition-all duration-700 ${
+          animate ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         }`}
+        style={{ background: 'linear-gradient(155deg, #261b20 0%, #171015 72%)' }}
       >
-        <div className="absolute inset-0 rounded-full bg-christmas-gold blur-2xl opacity-60 animate-pulse scale-125" />
-        <div className="absolute inset-0 rounded-full bg-christmas-red blur-xl opacity-40 animate-pulse scale-110" style={{ animationDelay: '0.5s' }} />
-        <img
-          src={pfp}
-          alt={username}
-          className="w-32 h-32 rounded-full border-4 border-christmas-gold relative z-10 shadow-2xl"
-        />
-        <div className="absolute -bottom-2 -right-2 text-4xl z-20 animate-bounce">🎅</div>
-        <div className="absolute -top-2 -left-2 text-2xl z-20 animate-float">⭐</div>
-      </div>
+        <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-amber-200/[0.06]" />
+        <div className="relative z-10">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-200/15 bg-amber-100/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-100/80">
+            <span className="text-amber-300">✦</span>
+            Your Farcaster year
+          </div>
 
-      {/* Title */}
-      <h1 
-        className={`font-display text-4xl md:text-5xl font-bold mb-2 transition-all duration-700 delay-200 ${
-          animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}
-      >
-        <span className="text-christmas-snow">{year}</span>
-      </h1>
-      <p className="mb-3 text-sm font-semibold text-christmas-gold">{periodLabel}</p>
-      <h2
-        className={`font-display text-3xl md:text-4xl font-bold mb-2 transition-all duration-700 delay-300 ${
-          animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}
-      >
-        <span className="text-gradient-gold">Naughty or Nice</span>
-      </h2>
-      <h3
-        className={`font-display text-4xl md:text-5xl font-bold mb-6 transition-all duration-700 delay-350 ${
-          animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}
-      >
-        <span className="text-christmas-red-light">Wrapped</span>
-        <span className="ml-3 text-4xl">🎄</span>
-      </h3>
+          <div className={`mb-5 flex flex-col items-center transition-all duration-700 delay-200 ${animate ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+            <img
+              src={pfp}
+              alt={username}
+              className="mb-3 h-20 w-20 rounded-full border-2 border-amber-100/30 object-cover"
+            />
+            <p className="font-semibold text-white">@{username}</p>
+          </div>
 
-      {/* Subtitle */}
-      <p 
-        className={`text-xl md:text-2xl text-christmas-snow font-medium max-w-md leading-relaxed transition-all duration-700 delay-400 ${
-          animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}
-      >
-        {welcomeText.main}
-      </p>
-      <p 
-        className={`text-lg text-christmas-gold/80 mt-2 transition-all duration-700 delay-500 ${
-          animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}
-      >
-        {welcomeText.sub}
-      </p>
+          <div className={`mb-5 transition-all duration-700 delay-300 ${animate ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+            <h1 className="font-display text-6xl font-bold leading-none text-white">{year}</h1>
+            <p className="mt-2 text-xs font-medium text-white/50">{periodLabel}</p>
+            <h2 className="mt-4 font-display text-2xl font-bold text-amber-100">
+              Naughty or Nice <span className="text-white/45">Wrapped</span>
+            </h2>
+          </div>
 
-      {/* Username badge */}
-      <div 
-        className={`mt-10 px-8 py-4 rounded-full bg-gradient-to-r from-christmas-red to-christmas-red-dark border-2 border-christmas-gold/40 shadow-lg transition-all duration-700 delay-600 ${
-          animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}
-      >
-        <span className="text-christmas-gold font-bold text-lg">@{username}</span>
-      </div>
+          <div className={`mb-5 rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-4 transition-all duration-700 delay-400 ${animate ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+            <p className="font-display text-lg font-semibold leading-snug text-white">{welcomeText.main}</p>
+            <p className="mt-2 text-sm leading-relaxed text-white/60">{welcomeText.sub}</p>
+          </div>
 
-      <div className={`mt-5 grid w-full max-w-sm grid-cols-2 gap-3 transition-all duration-700 delay-650 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="rounded-xl border-2 border-christmas-gold/40 bg-christmas-green px-4 py-3">
-          <p className="font-display text-3xl font-bold text-christmas-gold">
-            {followerCount === null ? '—' : followerCount.toLocaleString()}
-          </p>
-          <p className="text-sm font-semibold text-christmas-snow">Followers</p>
-        </div>
-        <div className="rounded-xl border-2 border-christmas-gold/40 bg-christmas-red px-4 py-3">
-          <p className="font-display text-3xl font-bold text-christmas-gold">
-            {followingCount === null ? '—' : followingCount.toLocaleString()}
-          </p>
-          <p className="text-sm font-semibold text-christmas-snow">Following</p>
+          <div className={`grid grid-cols-2 gap-3 transition-all duration-700 delay-500 ${animate ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+            <div className="rounded-2xl border border-emerald-200/15 bg-emerald-200/[0.06] px-3 py-3">
+              <p className="font-display text-2xl font-bold tabular-nums text-emerald-200">
+                {followerCount === null ? '—' : followerCount.toLocaleString()}
+              </p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55">Followers</p>
+            </div>
+            <div className="rounded-2xl border border-rose-200/15 bg-rose-200/[0.06] px-3 py-3">
+              <p className="font-display text-2xl font-bold tabular-nums text-rose-200">
+                {followingCount === null ? '—' : followingCount.toLocaleString()}
+              </p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55">Following</p>
+            </div>
+          </div>
         </div>
       </div>
-
     </div>
   );
 };

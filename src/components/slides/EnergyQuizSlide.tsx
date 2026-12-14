@@ -34,62 +34,48 @@ const EnergyQuizSlide = ({
     onSelectAnswer(label);
   };
 
-  const optionColors = [
-    'from-purple-500 to-pink-500',
-    'from-cyan-500 to-blue-500',
-    'from-emerald-500 to-teal-500',
-    'from-orange-500 to-amber-500',
-  ];
-
   return (
-    <div className="flex flex-col items-center justify-start min-h-[75vh] text-center px-4 pt-4">
-      {/* Header */}
-      <div className={`mb-6 transition-all duration-500 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <Sparkles className="w-5 h-5 text-purple-400" />
-          <span className="text-purple-300 text-sm font-medium uppercase tracking-wider">
+    <div className="flex min-h-[75vh] flex-col items-center justify-start px-4 pt-5 text-center">
+      <div className={`mb-5 w-full max-w-sm transition-all duration-500 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
+        <div className="mb-3 flex items-center justify-center gap-2">
+          <Sparkles className="h-4 w-4 text-violet-200" />
+          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
             Energy Personality Test
           </span>
-          <Sparkles className="w-5 h-5 text-purple-400" />
+          <Sparkles className="h-4 w-4 text-violet-200" />
         </div>
-        <div className="flex items-center justify-center gap-2">
+        <div className="mb-2 flex items-center justify-between text-xs text-white/45">
+          <span>Question {questionIndex + 1} of {totalQuestions}</span>
+          <span>Trust your instinct</span>
+        </div>
+        <div className="flex gap-1.5">
           {Array.from({ length: totalQuestions }).map((_, i) => (
             <div
               key={i}
-              className={`h-1.5 w-8 rounded-full transition-all duration-300 ${
+              className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
                 i < questionIndex
-                  ? 'bg-gradient-to-r from-purple-500 to-pink-500'
+                  ? 'bg-emerald-200/80'
                   : i === questionIndex
-                  ? 'bg-purple-400 animate-pulse'
-                  : 'bg-white/20'
+                  ? 'bg-amber-100'
+                  : 'bg-white/10'
               }`}
             />
           ))}
         </div>
       </div>
 
-      {/* Question Card */}
       <div 
-        className={`christmas-card border-2 border-purple-500/30 w-full max-w-sm transition-all duration-700 shadow-[0_0_80px_hsl(280_70%_50%/0.4)] ${
+        className={`relative isolate w-full max-w-sm overflow-hidden rounded-[28px] border border-violet-200/15 p-5 sm:p-6 transition-all duration-700 ${
           animate ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
         }`}
+        style={{ background: 'linear-gradient(155deg, #261b20 0%, #171015 72%)' }}
       >
-        {/* Decorative elements */}
-        <div className="absolute -top-3 -left-3 text-2xl">🔮</div>
-        <div className="absolute -top-3 -right-3 text-2xl">✨</div>
-        
-        {/* Question number */}
-        <div className={`text-xs text-purple-300 font-medium uppercase tracking-widest mb-4 transition-all duration-500 delay-100 ${animate ? 'opacity-100' : 'opacity-0'}`}>
-          Question {questionIndex + 1} of {totalQuestions}
-        </div>
-
-        {/* Question text */}
-        <h2 className={`font-display text-xl font-bold text-christmas-snow mb-6 leading-relaxed transition-all duration-500 delay-200 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+        <div className="pointer-events-none absolute -right-12 -top-14 h-36 w-36 rounded-full bg-violet-300/[0.06]" />
+        <h2 className={`relative mb-6 font-display text-xl font-semibold leading-relaxed text-white transition-all duration-500 delay-200 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           {question.question}
         </h2>
 
-        {/* Options */}
-        <div className="space-y-3">
+        <div className="relative space-y-2.5">
           {question.options.map((option, index) => {
             const isSelected = selectedOption === option.label || selectedAnswer === option.label;
             
@@ -98,16 +84,16 @@ const EnergyQuizSlide = ({
                 key={option.label}
                 onClick={() => handleSelect(option.label)}
                 disabled={selectedOption !== null}
-                className={`w-full p-4 rounded-xl text-left transition-all duration-300 border-2 ${
+                className={`w-full rounded-2xl border px-3.5 py-3 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-200/70 ${
                   isSelected
-                    ? `bg-gradient-to-r ${optionColors[index]} text-white border-transparent scale-[1.02]`
-                    : 'bg-white/5 hover:bg-white/10 border-white/10 hover:border-white/20 text-christmas-snow'
+                    ? 'border-violet-200/45 bg-violet-200/[0.12] text-white'
+                    : 'border-white/10 bg-white/[0.035] text-white/75 hover:border-white/20 hover:bg-white/[0.06]'
                 } ${animate ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}
                 style={{ transitionDelay: `${300 + index * 100}ms` }}
               >
                 <div className="flex items-center gap-3">
-                  <span className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
-                    isSelected ? 'bg-white/20' : 'bg-white/10'
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                    isSelected ? 'bg-violet-200/20 text-violet-100' : 'bg-white/[0.08] text-white/55'
                   }`}>
                     {option.label}
                   </span>
@@ -119,8 +105,7 @@ const EnergyQuizSlide = ({
         </div>
       </div>
 
-      {/* Magical footer text */}
-      <p className={`mt-6 text-sm text-purple-300/70 italic transition-all duration-500 delay-700 ${animate ? 'opacity-100' : 'opacity-0'}`}>
+      <p className={`mt-5 text-xs text-white/40 transition-all duration-500 delay-700 ${animate ? 'opacity-100' : 'opacity-0'}`}>
         Trust your instinct ✨
       </p>
     </div>
